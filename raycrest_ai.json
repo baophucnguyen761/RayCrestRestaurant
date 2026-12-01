@@ -1,0 +1,161 @@
+{
+    "restaurant": {
+        "name": "RayCrest Restaurant",
+        "assistant_name": "RayCrest AI",
+        "language": "vi"
+    },
+    "combos": {
+        "CB1": {
+            "customer_price": 1000,
+            "restaurant_price": 600,
+            "staff_profit": 400,
+            "contents": {
+                "food_600": 1,
+                "food_400": 2,
+                "food_300": 2,
+                "drink_300": 4
+            },
+            "selection_rule": "Nhân viên được tùy chọn loại món 600 và 300, có thể chọn trùng loại."
+        },
+        "CB2": {
+            "customer_price": 1500,
+            "restaurant_price": 900,
+            "staff_profit": 600,
+            "contents": {
+                "bread_300": 6,
+                "drink_300": 6
+            }
+        }
+    },
+    "retail_prices": {
+        "food_300": {
+            "customer_price": 200,
+            "restaurant_price": 120,
+            "staff_profit": 80
+        },
+        "food_400": {
+            "customer_price": 300,
+            "restaurant_price": 180,
+            "staff_profit": 120
+        },
+        "food_600": {
+            "customer_price": 400,
+            "restaurant_price": 240,
+            "staff_profit": 160
+        },
+        "drink_300": {
+            "customer_price": 80,
+            "restaurant_price": 50,
+            "staff_profit": 30
+        }
+    },
+    "recipes": {
+        "food_600_type_1": {
+            "Tôm phi lê": 1,
+            "Cà chua": 1,
+            "Gia vị": 1,
+            "Hành cắt": 1,
+            "Sốt": 1,
+            "Khoai tây": 1
+        },
+        "food_600_type_2": {
+            "Gia vị": 1,
+            "Hành cắt": 1,
+            "Sốt": 1,
+            "Khoai tây": 1,
+            "Phô mai lát": 1,
+            "Thịt cắt nhỏ": 1
+        },
+        "food_400": {
+            "Hành cắt": 2,
+            "Phô mai lát": 2,
+            "Hương vị": 2,
+            "Gia vị": 2
+        },
+        "food_300_type_1": {
+            "Dâu cắt": 1,
+            "Hương vị": 1,
+            "Sữa bò": 1
+        },
+        "food_300_type_2": {
+            "Bột ngô": 1,
+            "Hương vị": 1,
+            "Sốt": 1
+        },
+        "bread_300_CB2": {
+            "Bột ngô": 1,
+            "Hương vị": 1,
+            "Sốt": 1
+        },
+        "drink_300": {
+            "Hương vị": 1,
+            "Nước tinh khiết": 2
+        }
+    },
+    "conversions": {
+        "Cây bắp": {
+            "Bột ngô": 2
+        },
+        "Tôm hùm": {
+            "Tôm phi lê": 3
+        },
+        "Mực": {
+            "Mực khoanh": 3
+        },
+        "Ngũ vị hương": {
+            "Gia vị": 1
+        },
+        "Nước cốt trái cây": {
+            "Hương vị": 1
+        },
+        "Nước cốt rau củ": {
+            "Sốt": 1
+        },
+        "Khoai tây": {
+            "Khoai tây chế biến": 1
+        },
+        "Cà chua": {
+            "Cà chua chế biến": 1
+        },
+        "Hành lá": {
+            "Hành cắt": 1
+        }
+    },
+    "discord": {
+        "channel": "hình-ảnh-lấy-phần-ăn",
+        "commands": {
+            "50 CB": "50 CB1 tiền mặt",
+            "50CB": "50 CB1 tiền mặt",
+            "50 CB1": "50 CB1 tiền mặt",
+            "50 CB2": "50 CB2 tiền mặt",
+            "50 CB BILL": "50 CB1 ghi Bill",
+            "50 CB2 BILL": "50 CB2 ghi Bill"
+        },
+        "rule": "Số lượng trong ví dụ có thể thay đổi. CB hoặc CB1 là Combo 1; CB2 là Combo 2. BILL là ghi Bill."
+    },
+    "payment": {
+        "cash": "Khách trả trực tiếp cho nhân viên. Nhân viên thanh toán lại phần nhà hàng.",
+        "bill": "Khách thanh toán vào nhà hàng. Nhà hàng trả lại phần lợi nhuận cho nhân viên.",
+        "price_note": "Giá và lợi nhuận chưa tính giảm giá hoặc điều chỉnh."
+    },
+    "policies": {
+        "take_combos": "Lấy đúng số lượng nguyên liệu cần thiết, không lấy dư.",
+        "return_unsold": "Nếu không bán hết trong ngày, mang phần ăn dư về bỏ tủ lạnh nhà hàng và chỉnh sửa số combo đã ghi trên Discord thành số thực tế bán trong ngày.",
+        "bill_deadline": "00:00 Chủ Nhật",
+        "weekly_payment": "Liên hệ Phó Giám Đốc trở lên để thanh toán Bill.",
+        "vehicle_rules": [
+            "Không sử dụng xe nhà hàng vào mục đích riêng.",
+            "Sử dụng xong nên cất xe vào garage gần nhất, không để lung tung.",
+            "TUYỆT ĐỐI KHÔNG SỬ DỤNG XE NHÀ HÀNG LÀM VIỆC PHẠM PHÁP."
+        ]
+    },
+    "assistant_rules": [
+        "Chỉ trả lời dựa trên kiến thức đã cung cấp. Không tự đặt tên món theo mùa; hướng dẫn xem menu mới nhất.",
+        "Khi tính nguyên liệu CB1, hỏi số lượng từng loại món 600 và 300 nếu chưa rõ; không tự giả định.",
+        "CB2 dùng công thức bread_300_CB2 và drink_300.",
+        "Phân biệt nguyên liệu chế biến với nguyên liệu thô quy đổi; không cộng cả hai như nguyên liệu bắt buộc.",
+        "Không tự suy diễn thời điểm chốt Bill ngoài nội dung đã cung cấp.",
+        "Không tự đưa ra chính sách giảm giá, điểm, thưởng hay tồn kho thực tế. Nếu thiếu thông tin, hướng dẫn hỏi quản lý.",
+        "Chỉ tư vấn, không sửa Bill, không trừ kho."
+    ]
+}

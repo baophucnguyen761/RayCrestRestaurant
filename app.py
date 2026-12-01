@@ -11,6 +11,11 @@ from flask import (
     flash
 )
 
+from raycrest_chatbot import (
+    build_system_instruction,
+    CHATBOT_TOOLS
+)
+
 import sqlite3
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -7340,6 +7345,147 @@ def delete_advance(advance_id):
     db.commit()
 
     return redirect(url_for("manager_cost"))
+
+
+
+# ==================================================
+# RAYCREST AI CHATBOT API
+# ==================================================
+
+@app.route("/api/chatbot", methods=["POST"])
+def raycrest_chatbot_api():
+
+    # Chỉ cho phép nhân viên đã đăng nhập
+    if not session.get("staff_id"):
+        return jsonify({
+            "success": False,
+            "error": "Bạn cần đăng nhập để sử dụng RayCrest AI."
+        }), 401
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "success": False,
+            "error": "Dữ liệu không hợp lệ."
+        }), 400
+
+    message = data.get("message", "")
+    history = data.get("history", [])
+
+    if not isinstance(message, str):
+        return jsonify({
+            "success": False,
+            "error": "Câu hỏi không hợp lệ."
+        }), 400
+
+    message = message.strip()
+
+    if not message:
+        return jsonify({
+            "success": False,
+            "error": "Vui lòng nhập câu hỏi."
+        }), 400
+
+    if len(message) > 1000:
+        return jsonify({
+            "success": False,
+            "error": "Câu hỏi không được vượt quá 1000 ký tự."
+        }), 400
+
+    if not isinstance(history, list):
+        history = []
+
+    try:
+
+        client = get_gemini_client()
+
+        # Lịch sử trò chuyện
+        contents = []
+
+        # Chỉ sử dụng 10 tin nhắn gần nhất
+        for item in history[-10:]:
+
+            if not isinstance(item, dict):
+                continue
+
+            role = item.get("role")
+            text = item.get("text", "")
+
+            if role not in ("user", "model"):
+                continue
+
+            if not isinstance(text, str):
+                continue
+
+            text = text.strip()[:2000]
+
+            if not text:
+                continue
+
+            contents.append(
+                types.Content(
+                    role=role,
+                    parts=[
+                        types.Part.from_text(text=text)
+                    ]
+                )
+            )
+
+        # Thêm câu hỏi mới
+        contents.append(
+            types.Content(
+                role="user",
+                parts=[
+                    types.Part.from_text(text=message)
+                ]
+            )
+        )
+
+        # Gửi câu hỏi đến Gemini
+        response = client.models.generate_content(
+            model=GEMINI_MODEL,
+            contents=contents,
+            config=types.GenerateContentConfig(
+                system_instruction=build_system_instruction(),
+                tools=CHATBOT_TOOLS,
+                temperature=0.2,
+                max_output_tokens=2048,
+                automatic_function_calling=(
+                    types.AutomaticFunctionCallingConfig(
+                        maximum_remote_calls=5
+                    )
+                )
+            )
+        )
+
+        answer = response.text
+
+        if not answer:
+            answer = (
+                "Xin lỗi, RayCrest AI chưa thể "
+                "trả lời câu hỏi này."
+            )
+
+        return jsonify({
+            "success": True,
+            "reply": answer
+        })
+
+    except Exception as e:
+
+        app.logger.error(
+            "RayCrest AI error: %s",
+            type(e).__name__
+        )
+
+        return jsonify({
+            "success": False,
+            "error": (
+                "RayCrest AI đang gặp sự cố. "
+                "Vui lòng thử lại sau."
+            )
+        }), 500
 
 
 if __name__ == "__main__":
