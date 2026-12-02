@@ -2379,146 +2379,117 @@ def build_leaderboard_panel_embed():
 def build_leaderboard_embed(data, is_final=False):
 
     week_name = data["week_name"]
-
     leaderboard = data["leaderboard"]
-
     week_start = data["week_start"]
     week_end = data["week_end"]
 
-    # =============================================
-    # TIÊU ĐỀ
-    # =============================================
+    separator = "=" * 28
 
     embed = discord.Embed(
-
         title=f"🏆 BẢNG XẾP HẠNG {week_name.upper()}",
-
         description=(
-            f"**{week_start} – {week_end}**"
+            f"**{week_start} – {week_end}**\n\n"
+            f"{separator}"
         ),
-
         color=DISCORD_LEADERBOARD_COLOR
     )
 
     # =============================================
-    # CHƯA CÓ DỮ LIỆU
+    # BẢNG XẾP HẠNG NHÂN VIÊN
     # =============================================
 
-    if not leaderboard:
+    medals = {
+        1: "🥇",
+        2: "🥈",
+        3: "🥉"
+    }
+
+    ranking_lines = []
+
+    for staff in leaderboard[:20]:
+
+        rank = staff["rank"]
+
+        name = discord.utils.escape_markdown(
+            staff["staff_name"][:80]
+        )
+
+        points = format_leaderboard_number(
+            staff["total_points"]
+        )
+
+        combos = format_leaderboard_number(
+            staff["total_combos"]
+        )
+
+        rank_label = medals.get(
+            rank,
+            f"{rank:02d} |"
+        )
+
+        ranking_lines.append(
+            f"**{rank_label} {name} — {points} điểm**\n"
+            f"{combos} Combo"
+        )
+
+    # Chia nội dung để không vượt giới hạn Discord
+    if ranking_lines:
+
+        ranking_text = ""
+
+        for line in ranking_lines:
+
+            if len(ranking_text) + len(line) + 2 > 1024:
+
+                embed.add_field(
+                    name="\u200b",
+                    value=ranking_text,
+                    inline=False
+                )
+
+                ranking_text = ""
+
+            if ranking_text:
+                ranking_text += "\n\n"
+
+            ranking_text += line
+
+        if ranking_text:
+
+            embed.add_field(
+                name="\u200b",
+                value=ranking_text,
+                inline=False
+            )
+
+    else:
 
         embed.add_field(
-            name="Bảng xếp hạng",
+            name="\u200b",
+            value="Chưa có dữ liệu bán hàng trong tuần này.",
+            inline=False
+        )
+
+    if len(leaderboard) > 20:
+
+        embed.add_field(
+            name="\u200b",
             value=(
-                "Chưa có dữ liệu bán hàng "
-                "trong tuần này."
+                f"Còn {len(leaderboard) - 20} "
+                "nhân viên khác."
             ),
             inline=False
         )
 
-    else:
-
-        # =========================================
-        # TOP 3
-        # =========================================
-
-        medals = {
-            1: "🥇",
-            2: "🥈",
-            3: "🥉"
-        }
-
-        top_lines = []
-
-        for staff in leaderboard[:3]:
-
-            rank = staff["rank"]
-
-            name = discord.utils.escape_markdown(
-                staff["staff_name"]
-            )
-
-            points = format_leaderboard_number(
-                staff["total_points"]
-            )
-
-            combos = format_leaderboard_number(
-                staff["total_combos"]
-            )
-
-            top_lines.append(
-                f"{medals[rank]} **{name}**"
-                f" — **{points} điểm**\n"
-                f"     {combos} Combo"
-            )
-
-        embed.add_field(
-
-            name="TOP 3 NHÂN VIÊN",
-
-            value="\n\n".join(top_lines),
-
-            inline=False
-        )
-
-        # =========================================
-        # CÁC NHÂN VIÊN CÒN LẠI
-        # =========================================
-
-        ranking_lines = []
-
-        for staff in leaderboard[3:20]:
-
-            rank = staff["rank"]
-
-            name = discord.utils.escape_markdown(
-                staff["staff_name"]
-            )
-
-            points = format_leaderboard_number(
-                staff["total_points"]
-            )
-
-            ranking_lines.append(
-                f"**{rank:02d}. {name}**"
-                f" — **{points} điểm**"
-            )
-
-        if ranking_lines:
-
-            ranking_text = "\n\n".join(
-                ranking_lines
-            )
-
-            # Discord giới hạn 1024 ký tự mỗi field
-            if len(ranking_text) > 1024:
-
-                ranking_text = (
-                    ranking_text[:1000] + "\n..."
-                )
-
-            embed.add_field(
-
-                name="XẾP HẠNG NHÂN VIÊN",
-
-                value=ranking_text,
-
-                inline=False
-            )
-
-        if len(leaderboard) > 20:
-
-            embed.add_field(
-                name="Nhân viên khác",
-                value=(
-                    f"Còn {len(leaderboard) - 20} "
-                    "nhân viên trong bảng xếp hạng."
-                ),
-                inline=False
-            )
-
     # =============================================
-    # TỔNG KẾT
+    # TỔNG KẾT TUẦN
     # =============================================
+
+    embed.add_field(
+        name=separator,
+        value="**TỔNG KẾT TUẦN**",
+        inline=False
+    )
 
     total_combos = format_leaderboard_number(
         data["total_combos"]
@@ -2557,7 +2528,7 @@ def build_leaderboard_embed(data, is_final=False):
     if is_final:
 
         embed.add_field(
-            name="\u200b",
+            name=separator,
             value=(
                 "Cảm ơn tất cả nhân viên đã nỗ lực "
                 "và đồng hành cùng RayCrest Restaurant!"
@@ -2566,19 +2537,19 @@ def build_leaderboard_embed(data, is_final=False):
         )
 
         embed.set_footer(
-            text=(
-                "RayCrest Restaurant "
-                "• Kết quả chính thức"
-            )
+            text="RayCrest Restaurant • Kết quả chính thức"
         )
 
     else:
 
+        embed.add_field(
+            name="\u200b",
+            value=separator,
+            inline=False
+        )
+
         embed.set_footer(
-            text=(
-                "RayCrest Restaurant "
-                "• Dữ liệu tuần hiện tại"
-            )
+            text="RayCrest Restaurant • Dữ liệu tuần hiện tại"
         )
 
     return embed
@@ -3033,16 +3004,6 @@ async def ensure_leaderboard_panel():
         message.id
     )
 
-    # =============================================
-    # GHIM TIN NHẮN
-    # =============================================
-
-    if not message.pinned:
-
-        await message.pin(
-            reason="RayCrest Weekly Leaderboard"
-        )
-
     print(
         "[Discord Leaderboard] Panel đã sẵn sàng.",
         flush=True
@@ -3081,55 +3042,6 @@ def ensure_leaderboard_database():
     finally:
         db.close()
 
-# =========================================================
-# DISCORD LEADERBOARD - TEST REPORT
-# =========================================================
-
-async def send_test_leaderboard():
-
-    test_key = "leaderboard_test_v1"
-
-    existing = await asyncio.to_thread(
-        get_leaderboard_message,
-        test_key
-    )
-
-    if existing:
-        return
-
-    channel = await get_leaderboard_channel()
-
-    data = await asyncio.to_thread(
-        get_discord_leaderboard_data
-    )
-
-    embed = build_leaderboard_embed(
-        data,
-        is_final=True
-    )
-
-    embed.set_footer(
-        text="RayCrest Restaurant • Công bố thử nghiệm"
-    )
-
-    message = await channel.send(
-        embed=embed,
-        allowed_mentions=discord.AllowedMentions.none()
-    )
-
-    await asyncio.to_thread(
-        save_leaderboard_message,
-        test_key,
-        channel.id,
-        message.id,
-        data["week_name"]
-    )
-
-    print(
-        "[Discord Leaderboard] Đã công bố thử nghiệm.",
-        flush=True
-    )
-
 
 
 async def initialize_discord_leaderboard():
@@ -3152,8 +3064,6 @@ async def initialize_discord_leaderboard():
 
     # Tạo hoặc khôi phục tin nhắn cố định
     await ensure_leaderboard_panel()
-    
-    await send_test_leaderboard()
 
     # Khởi động chức năng công bố mỗi tuần
     if not weekly_leaderboard_task.is_running():
