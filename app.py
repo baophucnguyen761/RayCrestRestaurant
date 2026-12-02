@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 import os
 import json
 import discord
+from discord.ext import tasks
 import asyncio
 import threading
 import re
@@ -85,6 +86,10 @@ GEMINI_MODEL = "gemini-3.8-flash"
 DISCORD_BOT_TOKEN = os.environ.get("DISCORD_BOT_TOKEN")
 
 DISCORD_BILL_CHANNEL_ID = 1502195194299289640
+
+DISCORD_LEADERBOARD_CHANNEL_ID = 1526048755889999882
+
+DISCORD_LEADERBOARD_COLOR = 0xD9B86C
 
 
 def get_gemini_client():
@@ -210,6 +215,24 @@ def is_manager():
 
 def init_db():
     db = get_db()
+
+    # =========================================================
+    # DISCORD LEADERBOARD
+    # Lưu tin nhắn bảng xếp hạng và chống gửi trùng
+    # =========================================================
+
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS discord_leaderboard (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            leaderboard_key TEXT UNIQUE NOT NULL,
+            channel_id TEXT NOT NULL,
+            message_id TEXT NOT NULL,
+            week_name TEXT,
+            created_at TEXT NOT NULL
+        )
+    """)
+
+    db.commit()
 
     db.execute("""
         CREATE TABLE IF NOT EXISTS orders (
@@ -1439,11 +1462,28 @@ discord_client = discord.Client(
 
 @discord_client.event
 async def on_ready():
+
     print(
         f"[Discord] Bot đã online: "
         f"{discord_client.user}",
         flush=True
     )
+
+    # =============================================
+    # KHỞI ĐỘNG RAYCREST LEADERBOARD
+    # =============================================
+
+    try:
+
+        await initialize_discord_leaderboard()
+
+    except Exception as e:
+
+        print(
+            "[Discord Leaderboard] Lỗi khởi động:",
+            e,
+            flush=True
+        )
 
 
 @discord_client.event
@@ -2118,6 +2158,1012 @@ def calculate_weekly_points_for_staff(staff_data):
 # WAREHOUSE IMAGE ROUTE
 # Manager và Staff đều sử dụng cùng một nguồn ảnh
 # =========================================================
+
+def get_discord_leaderboard_data(week_name=None):
+
+    if week_name is None:
+        week_name = get_current_week_name()
+
+    db = sqlite3.connect(
+        DATABASE,
+        timeout=30
+    )
+
+    db.row_factory = sqlite3.Row
+
+    db.execute(
+        "PRAGMA busy_timeout = 30000"
+    )
+
+    try:
+
+        rows = db.execute("""
+            SELECT
+                staff_name,
+
+                COALESCE(SUM(combos), 0)
+                    AS total_combos,
+
+                COALESCE(SUM(sub_combo), 0)
+                    AS total_sub_combo,
+
+                COALESCE(SUM(water_single), 0)
+                    AS total_water_single,
+
+                COALESCE(SUM(small_bread), 0)
+                    AS total_small_bread,
+
+                COALESCE(SUM(bread_400), 0)
+                    AS total_bread_400,
+
+                COALESCE(SUM(bread_600), 0)
+                    AS total_bread_600
+
+            FROM orders
+
+            WHERE week_name = ?
+              AND paid = 1
+              AND staff_name IS NOT NULL
+              AND TRIM(staff_name) != ''
+
+            GROUP BY staff_name COLLATE NOCASE
+
+        """, (
+            week_name,
+        )).fetchall()
+
+        leaderboard = []
+
+        for row in rows:
+
+            staff_data = dict(row)
+
+            # Sử dụng công thức tính điểm của website
+            point_result = (
+                calculate_weekly_points_for_staff(
+                    staff_data
+                )
+            )
+
+            total_points = (
+                point_result["total_points"]
+            )
+
+            total_cb1 = (
+                staff_data["total_combos"]
+            )
+
+            total_cb2 = (
+                staff_data["total_sub_combo"]
+            )
+
+            total_combos = (
+                total_cb1 + total_cb2
+            )
+
+            leaderboard.append({
+                "staff_name": staff_data["staff_name"],
+
+                "cb1": total_cb1,
+                "cb2": total_cb2,
+
+                "total_combos": total_combos,
+                "total_points": total_points
+            })
+
+        # =============================================
+        # SẮP XẾP BẢNG XẾP HẠNG
+        # Ưu tiên điểm -> combo -> tên nhân viên
+        # =============================================
+
+        leaderboard.sort(
+            key=lambda staff: (
+                -staff["total_points"],
+                -staff["total_combos"],
+                staff["staff_name"].casefold()
+            )
+        )
+
+        for index, staff in enumerate(
+            leaderboard,
+            start=1
+        ):
+            staff["rank"] = index
+
+        # =============================================
+        # TỔNG KẾT TOÀN NHÀ HÀNG
+        # =============================================
+
+        total_cb1 = sum(
+            staff["cb1"]
+            for staff in leaderboard
+        )
+
+        total_cb2 = sum(
+            staff["cb2"]
+            for staff in leaderboard
+        )
+
+        total_points = sum(
+            staff["total_points"]
+            for staff in leaderboard
+        )
+
+        # =============================================
+        # XÁC ĐỊNH NGÀY BẮT ĐẦU VÀ KẾT THÚC TUẦN
+        # =============================================
+
+        base_date = datetime(
+            2026, 9, 28
+        ).date()
+
+        base_week = 21
+
+        week_number = get_week_number(
+            week_name
+        )
+
+        week_start = base_date + timedelta(
+            weeks=week_number - base_week
+        )
+
+        week_end = week_start + timedelta(
+            days=6
+        )
+
+        return {
+            "week_name": week_name,
+
+            "week_start": week_start.strftime(
+                "%d/%m/%Y"
+            ),
+
+            "week_end": week_end.strftime(
+                "%d/%m/%Y"
+            ),
+
+            "leaderboard": leaderboard,
+
+            "total_staff": len(leaderboard),
+
+            "total_cb1": total_cb1,
+            "total_cb2": total_cb2,
+
+            "total_combos": total_cb1 + total_cb2,
+
+            "total_points": total_points
+        }
+
+    finally:
+        db.close()
+        
+# =========================================================
+# DISCORD LEADERBOARD - EMBED DESIGN
+# =========================================================
+
+def format_leaderboard_number(value):
+
+    return f"{int(value or 0):,}".replace(",", ".")
+
+
+# =========================================================
+# GIAO DIỆN TIN NHẮN CỐ ĐỊNH
+# =========================================================
+
+def build_leaderboard_panel_embed():
+
+    embed = discord.Embed(
+        title="📊 RAYCREST LEADERBOARD",
+
+        description=(
+            "Theo dõi thành tích của bạn và các "
+            "nhân viên trong tuần hiện tại.\n\n"
+            "Bấm nút bên dưới để xem bảng "
+            "xếp hạng mới nhất."
+        ),
+
+        color=DISCORD_LEADERBOARD_COLOR
+    )
+
+    embed.set_footer(
+        text="RayCrest Restaurant • Weekly Ranking"
+    )
+
+    return embed
+
+
+# =========================================================
+# GIAO DIỆN BẢNG XẾP HẠNG
+# =========================================================
+
+def build_leaderboard_embed(data, is_final=False):
+
+    week_name = data["week_name"]
+
+    leaderboard = data["leaderboard"]
+
+    week_start = data["week_start"]
+    week_end = data["week_end"]
+
+    # =============================================
+    # TIÊU ĐỀ
+    # =============================================
+
+    embed = discord.Embed(
+
+        title=f"🏆 BẢNG XẾP HẠNG {week_name.upper()}",
+
+        description=(
+            f"**{week_start} – {week_end}**"
+        ),
+
+        color=DISCORD_LEADERBOARD_COLOR
+    )
+
+    # =============================================
+    # CHƯA CÓ DỮ LIỆU
+    # =============================================
+
+    if not leaderboard:
+
+        embed.add_field(
+            name="Bảng xếp hạng",
+            value=(
+                "Chưa có dữ liệu bán hàng "
+                "trong tuần này."
+            ),
+            inline=False
+        )
+
+    else:
+
+        # =========================================
+        # TOP 3
+        # =========================================
+
+        medals = {
+            1: "🥇",
+            2: "🥈",
+            3: "🥉"
+        }
+
+        top_lines = []
+
+        for staff in leaderboard[:3]:
+
+            rank = staff["rank"]
+
+            name = discord.utils.escape_markdown(
+                staff["staff_name"]
+            )
+
+            points = format_leaderboard_number(
+                staff["total_points"]
+            )
+
+            combos = format_leaderboard_number(
+                staff["total_combos"]
+            )
+
+            top_lines.append(
+                f"{medals[rank]} **{name}**"
+                f" — **{points} điểm**\n"
+                f"     {combos} Combo"
+            )
+
+        embed.add_field(
+
+            name="TOP 3 NHÂN VIÊN",
+
+            value="\n\n".join(top_lines),
+
+            inline=False
+        )
+
+        # =========================================
+        # CÁC NHÂN VIÊN CÒN LẠI
+        # =========================================
+
+        ranking_lines = []
+
+        for staff in leaderboard[3:20]:
+
+            rank = staff["rank"]
+
+            name = discord.utils.escape_markdown(
+                staff["staff_name"]
+            )
+
+            points = format_leaderboard_number(
+                staff["total_points"]
+            )
+
+            ranking_lines.append(
+                f"**{rank:02d}. {name}**"
+                f" — **{points} điểm**"
+            )
+
+        if ranking_lines:
+
+            ranking_text = "\n\n".join(
+                ranking_lines
+            )
+
+            # Discord giới hạn 1024 ký tự mỗi field
+            if len(ranking_text) > 1024:
+
+                ranking_text = (
+                    ranking_text[:1000] + "\n..."
+                )
+
+            embed.add_field(
+
+                name="XẾP HẠNG NHÂN VIÊN",
+
+                value=ranking_text,
+
+                inline=False
+            )
+
+        if len(leaderboard) > 20:
+
+            embed.add_field(
+                name="Nhân viên khác",
+                value=(
+                    f"Còn {len(leaderboard) - 20} "
+                    "nhân viên trong bảng xếp hạng."
+                ),
+                inline=False
+            )
+
+    # =============================================
+    # TỔNG KẾT
+    # =============================================
+
+    total_combos = format_leaderboard_number(
+        data["total_combos"]
+    )
+
+    total_points = format_leaderboard_number(
+        data["total_points"]
+    )
+
+    total_staff = format_leaderboard_number(
+        data["total_staff"]
+    )
+
+    embed.add_field(
+        name="Tổng Combo",
+        value=f"**{total_combos}**",
+        inline=True
+    )
+
+    embed.add_field(
+        name="Tổng điểm",
+        value=f"**{total_points}**",
+        inline=True
+    )
+
+    embed.add_field(
+        name="Nhân viên",
+        value=f"**{total_staff}**",
+        inline=True
+    )
+
+    # =============================================
+    # FOOTER
+    # =============================================
+
+    if is_final:
+
+        embed.add_field(
+            name="\u200b",
+            value=(
+                "Cảm ơn tất cả nhân viên đã nỗ lực "
+                "và đồng hành cùng RayCrest Restaurant!"
+            ),
+            inline=False
+        )
+
+        embed.set_footer(
+            text=(
+                "RayCrest Restaurant "
+                "• Kết quả chính thức"
+            )
+        )
+
+    else:
+
+        embed.set_footer(
+            text=(
+                "RayCrest Restaurant "
+                "• Dữ liệu tuần hiện tại"
+            )
+        )
+
+    return embed
+
+
+# =========================================================
+# DISCORD LEADERBOARD - PERSISTENT BUTTON
+# =========================================================
+
+class RayCrestLeaderboardView(discord.ui.View):
+
+    def __init__(self):
+
+        super().__init__(timeout=None)
+
+    @discord.ui.button(
+        label="Xem xếp hạng",
+        emoji="🏆",
+        style=discord.ButtonStyle.success,
+        custom_id="raycrest:weekly_leaderboard"
+    )
+
+    async def view_leaderboard(
+        self,
+        interaction: discord.Interaction,
+        button: discord.ui.Button
+    ):
+
+        # Chỉ xử lý trong channel bảng xếp hạng
+        if (
+            interaction.channel_id
+            != DISCORD_LEADERBOARD_CHANNEL_ID
+        ):
+
+            await interaction.response.send_message(
+                "Vui lòng sử dụng nút trong "
+                "kênh bảng xếp hạng.",
+                ephemeral=True
+            )
+
+            return
+
+        # Phản hồi riêng tư trong lúc lấy dữ liệu
+        await interaction.response.defer(
+            ephemeral=True,
+            thinking=True
+        )
+
+        try:
+
+            # Lấy dữ liệu mới nhất từ database
+            data = await asyncio.to_thread(
+                get_discord_leaderboard_data
+            )
+
+            # Tạo bảng xếp hạng tuần hiện tại
+            embed = build_leaderboard_embed(
+                data,
+                is_final=False
+            )
+
+            # Chỉ người bấm nút mới nhìn thấy
+            await interaction.followup.send(
+                embed=embed,
+                ephemeral=True,
+                allowed_mentions=discord.AllowedMentions.none()
+            )
+
+        except Exception as e:
+
+            print(
+                "[Discord Leaderboard] Lỗi xem xếp hạng:",
+                e,
+                flush=True
+            )
+
+            await interaction.followup.send(
+                "Không thể tải bảng xếp hạng lúc này. "
+                "Vui lòng thử lại sau.",
+                ephemeral=True
+            )
+
+# =========================================================
+# DISCORD LEADERBOARD - MESSAGE STORAGE
+# =========================================================
+
+def get_leaderboard_message(leaderboard_key):
+
+    db = sqlite3.connect(
+        DATABASE,
+        timeout=30
+    )
+
+    db.row_factory = sqlite3.Row
+
+    try:
+
+        row = db.execute("""
+            SELECT *
+            FROM discord_leaderboard
+            WHERE leaderboard_key = ?
+        """, (
+            leaderboard_key,
+        )).fetchone()
+
+        return dict(row) if row else None
+
+    finally:
+        db.close()
+
+
+def save_leaderboard_message(
+    leaderboard_key,
+    channel_id,
+    message_id,
+    week_name=None
+):
+
+    db = sqlite3.connect(
+        DATABASE,
+        timeout=30
+    )
+
+    try:
+
+        db.execute("""
+            INSERT INTO discord_leaderboard (
+                leaderboard_key,
+                channel_id,
+                message_id,
+                week_name,
+                created_at
+            )
+            VALUES (?, ?, ?, ?, ?)
+
+            ON CONFLICT(leaderboard_key)
+            DO UPDATE SET
+                channel_id = excluded.channel_id,
+                message_id = excluded.message_id,
+                week_name = excluded.week_name,
+                created_at = excluded.created_at
+
+        """, (
+            leaderboard_key,
+            str(channel_id),
+            str(message_id),
+            week_name,
+            vietnam_now().strftime(
+                "%Y-%m-%d %H:%M:%S"
+            )
+        ))
+
+        db.commit()
+
+    finally:
+        db.close()
+
+
+# =========================================================
+# DISCORD LEADERBOARD - GET CHANNEL
+# =========================================================
+
+async def get_leaderboard_channel():
+
+    channel = discord_client.get_channel(
+        DISCORD_LEADERBOARD_CHANNEL_ID
+    )
+
+    if channel is None:
+
+        channel = await discord_client.fetch_channel(
+            DISCORD_LEADERBOARD_CHANNEL_ID
+        )
+
+    return channel
+
+
+# =========================================================
+# DISCORD LEADERBOARD - WEEKLY AUTO REPORT
+# =========================================================
+
+@tasks.loop(seconds=30)
+async def weekly_leaderboard_task():
+
+    try:
+
+        now = vietnam_now()
+
+        # =============================================
+        # XÁC ĐỊNH TUẦN HIỆN TẠI VÀ TUẦN VỪA KẾT THÚC
+        # =============================================
+
+        current_week = get_current_week_name()
+
+        current_week_number = get_week_number(
+            current_week
+        )
+
+        previous_week_number = (
+            current_week_number - 1
+        )
+
+        if previous_week_number < 30:
+            return
+
+        previous_week = (
+            f"Tuần {previous_week_number}"
+        )
+
+        leaderboard_key = (
+            f"weekly_result_{previous_week_number}"
+        )
+
+        # =============================================
+        # KIỂM TRA ĐÃ CÔNG BỐ TUẦN NÀY CHƯA
+        # =============================================
+
+        existing = await asyncio.to_thread(
+            get_leaderboard_message,
+            leaderboard_key
+        )
+
+        if existing:
+            return
+
+        # =============================================
+        # LẤY CHANNEL DISCORD
+        # =============================================
+
+        channel = await get_leaderboard_channel()
+
+        # =============================================
+        # KIỂM TRA TIN NHẮN ĐÃ GỬI TRÊN DISCORD
+        # Phòng trường hợp bot restart trước khi lưu DB
+        # =============================================
+
+        result_marker = (
+            f"Weekly Result #{previous_week_number}"
+        )
+
+        monday = (
+            now.date()
+            - timedelta(days=now.weekday())
+        )
+
+        monday_start = datetime.combine(
+            monday,
+            datetime.min.time(),
+            tzinfo=VIETNAM_TZ
+        )
+
+        async for old_message in channel.history(
+            limit=None,
+            after=monday_start - timedelta(seconds=1)
+        ):
+
+            if old_message.author.id != discord_client.user.id:
+                continue
+
+            for old_embed in old_message.embeds:
+
+                footer_text = (
+                    old_embed.footer.text or ""
+                )
+
+                if result_marker in footer_text:
+
+                    await asyncio.to_thread(
+                        save_leaderboard_message,
+                        leaderboard_key,
+                        channel.id,
+                        old_message.id,
+                        previous_week
+                    )
+
+                    return
+
+        # =============================================
+        # LẤY DỮ LIỆU TUẦN VỪA KẾT THÚC
+        # =============================================
+
+        data = await asyncio.to_thread(
+            get_discord_leaderboard_data,
+            previous_week
+        )
+
+        # =============================================
+        # TẠO BẢNG XẾP HẠNG CHÍNH THỨC
+        # =============================================
+
+        embed = build_leaderboard_embed(
+            data,
+            is_final=True
+        )
+
+        embed.set_footer(
+            text=(
+                "RayCrest Restaurant "
+                "• Kết quả chính thức "
+                f"• {result_marker}"
+            )
+        )
+
+        # =============================================
+        # GỬI BẢNG XẾP HẠNG LÊN DISCORD
+        # =============================================
+
+        message = await channel.send(
+            embed=embed,
+            allowed_mentions=discord.AllowedMentions.none()
+        )
+
+        # =============================================
+        # LƯU MESSAGE ID - CHỐNG GỬI TRÙNG
+        # =============================================
+
+        await asyncio.to_thread(
+            save_leaderboard_message,
+            leaderboard_key,
+            channel.id,
+            message.id,
+            previous_week
+        )
+
+        print(
+            "[Discord Leaderboard] "
+            f"Đã công bố kết quả {previous_week}",
+            flush=True
+        )
+
+    except Exception as e:
+
+        print(
+            "[Discord Leaderboard] "
+            "Lỗi công bố kết quả tuần:",
+            e,
+            flush=True
+        )
+
+
+@weekly_leaderboard_task.before_loop
+async def before_weekly_leaderboard_task():
+
+    await discord_client.wait_until_ready()
+
+
+# =========================================================
+# DISCORD LEADERBOARD - PERMANENT PANEL
+# =========================================================
+
+async def ensure_leaderboard_panel():
+
+    channel = await get_leaderboard_channel()
+
+    leaderboard_key = "permanent_panel"
+
+    existing = await asyncio.to_thread(
+        get_leaderboard_message,
+        leaderboard_key
+    )
+
+    message = None
+
+    # =============================================
+    # TÌM TIN NHẮN ĐÃ LƯU TRONG DATABASE
+    # =============================================
+
+    if existing:
+
+        try:
+
+            message = await channel.fetch_message(
+                int(existing["message_id"])
+            )
+
+        except discord.NotFound:
+
+            message = None
+
+    # =============================================
+    # KIỂM TRA TIN NHẮN ĐÃ GHIM
+    # =============================================
+
+    if message is None:
+
+        pinned_messages = await channel.pins()
+
+        for pinned_message in pinned_messages:
+
+            if pinned_message.author.id != discord_client.user.id:
+                continue
+
+            for embed in pinned_message.embeds:
+
+                if embed.title == "📊 RAYCREST LEADERBOARD":
+
+                    message = pinned_message
+                    break
+
+            if message is not None:
+                break
+
+    # =============================================
+    # TÌM TIN NHẮN CŨ NẾU CHƯA ĐƯỢC GHIM
+    # =============================================
+
+    if message is None:
+
+        async for old_message in channel.history(
+            limit=100
+        ):
+
+            if old_message.author.id != discord_client.user.id:
+                continue
+
+            for embed in old_message.embeds:
+
+                if embed.title == "📊 RAYCREST LEADERBOARD":
+
+                    message = old_message
+                    break
+
+            if message is not None:
+                break
+
+    # =============================================
+    # TẠO TIN NHẮN NẾU CHƯA TỒN TẠI
+    # =============================================
+
+    if message is None:
+
+        message = await channel.send(
+            embed=build_leaderboard_panel_embed(),
+            view=RayCrestLeaderboardView(),
+            allowed_mentions=discord.AllowedMentions.none()
+        )
+
+        print(
+            "[Discord Leaderboard] "
+            "Đã tạo tin nhắn bảng xếp hạng.",
+            flush=True
+        )
+
+    # =============================================
+    # LƯU MESSAGE ID
+    # =============================================
+
+    await asyncio.to_thread(
+        save_leaderboard_message,
+        leaderboard_key,
+        channel.id,
+        message.id
+    )
+
+    # =============================================
+    # GHIM TIN NHẮN
+    # =============================================
+
+    if not message.pinned:
+
+        await message.pin(
+            reason="RayCrest Weekly Leaderboard"
+        )
+
+    print(
+        "[Discord Leaderboard] Panel đã sẵn sàng.",
+        flush=True
+    )
+
+
+# =========================================================
+# DISCORD LEADERBOARD - INITIALIZATION
+# =========================================================
+
+_leaderboard_view_registered = False
+
+
+def ensure_leaderboard_database():
+
+    db = sqlite3.connect(
+        DATABASE,
+        timeout=30
+    )
+
+    try:
+
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS discord_leaderboard (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                leaderboard_key TEXT UNIQUE NOT NULL,
+                channel_id TEXT NOT NULL,
+                message_id TEXT NOT NULL,
+                week_name TEXT,
+                created_at TEXT NOT NULL
+            )
+        """)
+
+        db.commit()
+
+    finally:
+        db.close()
+
+# =========================================================
+# DISCORD LEADERBOARD - TEST REPORT
+# =========================================================
+
+async def send_test_leaderboard():
+
+    test_key = "leaderboard_test_v1"
+
+    existing = await asyncio.to_thread(
+        get_leaderboard_message,
+        test_key
+    )
+
+    if existing:
+        return
+
+    channel = await get_leaderboard_channel()
+
+    data = await asyncio.to_thread(
+        get_discord_leaderboard_data
+    )
+
+    embed = build_leaderboard_embed(
+        data,
+        is_final=True
+    )
+
+    embed.set_footer(
+        text="RayCrest Restaurant • Công bố thử nghiệm"
+    )
+
+    message = await channel.send(
+        embed=embed,
+        allowed_mentions=discord.AllowedMentions.none()
+    )
+
+    await asyncio.to_thread(
+        save_leaderboard_message,
+        test_key,
+        channel.id,
+        message.id,
+        data["week_name"]
+    )
+
+    print(
+        "[Discord Leaderboard] Đã công bố thử nghiệm.",
+        flush=True
+    )
+
+
+
+async def initialize_discord_leaderboard():
+
+    global _leaderboard_view_registered
+
+    # Đảm bảo database tồn tại trước khi bot sử dụng
+    await asyncio.to_thread(
+        ensure_leaderboard_database
+    )
+
+    # Đăng ký nút bấm sau khi restart
+    if not _leaderboard_view_registered:
+
+        discord_client.add_view(
+            RayCrestLeaderboardView()
+        )
+
+        _leaderboard_view_registered = True
+
+    # Tạo hoặc khôi phục tin nhắn cố định
+    await ensure_leaderboard_panel()
+    
+    await send_test_leaderboard()
+
+    # Khởi động chức năng công bố mỗi tuần
+    if not weekly_leaderboard_task.is_running():
+
+        weekly_leaderboard_task.start()
+
+    print(
+        "[Discord Leaderboard] Hệ thống đã hoạt động.",
+        flush=True
+    )
 
 @app.route("/warehouse-images/<path:filename>")
 def warehouse_image(filename):
