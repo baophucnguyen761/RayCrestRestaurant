@@ -8040,7 +8040,7 @@ def add_order():
     # SUCCESS
     # =========================================
 
-    return redirect(url_for("index"))
+    return redirect(url_for("data_entry"))
 
 
 @app.route("/manager-cost", methods=["GET", "POST"])
