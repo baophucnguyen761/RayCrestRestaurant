@@ -1,427 +1,285 @@
-/* =========================================================
-   RAYCREST - COMPACT DATA ENTRY
-   Uses theme variables from base.css
-========================================================= */
-
 
 /* =========================================================
-   PAGE
+   RAYCREST RESTAURANT
+   SMART CHECKOUT
 ========================================================= */
 
-.data-entry-page {
+.checkout-page {
+    --sc-bg: #101216;
+    --sc-surface: #1b1d22;
+    --sc-surface-hover: #24262c;
+    --sc-border: #303239;
+    --sc-text: #f4f4f5;
+    --sc-muted: #92959f;
+    --sc-gold: #d9b86c;
+    --sc-gold-text: #d9b86c;
+    --sc-gold-bg: rgba(217, 184, 108, 0.08);
+    --sc-input: #14161a;
+    --sc-profit: #80c9a5;
+
     width: 100%;
     max-width: 1500px;
-
     margin: 0 auto;
+
+    color: var(--sc-text);
+}
+
+.checkout-page *,
+.checkout-page *::before,
+.checkout-page *::after {
+    box-sizing: border-box;
+}
+
+.checkout-page [hidden] {
+    display: none !important;
+}
+
+.checkout-page button,
+.checkout-page input {
+    font: inherit;
+}
+
+.checkout-page button {
+    cursor: pointer;
+}
+
+.checkout-page button:focus-visible,
+.checkout-page input:focus-visible {
+    outline: 2px solid var(--sc-gold);
+    outline-offset: 3px;
 }
 
 
 /* =========================================================
-   HEADER
+   PAGE HEADER
 ========================================================= */
 
-.data-header {
-    margin-bottom: 22px;
+.checkout-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+    margin-bottom: 28px;
 }
 
+.checkout-eyebrow {
+    display: block;
 
-.hello-badge {
-    margin-bottom: 7px;
+    margin-bottom: 8px;
 
-    color: var(--accent-light);
+    color: var(--sc-gold-text);
 
     font-size: 10px;
-    font-weight: 900;
-
-    letter-spacing: 2.4px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
 }
 
+.checkout-brand h1 {
+    margin: 0 0 7px;
 
-.data-header h1 {
-    margin: 0 0 6px;
+    color: var(--sc-text);
 
-    color: var(--text-main);
-
-    font-size: clamp(27px, 3vw, 35px);
-    font-weight: 900;
-
-    line-height: 1.15;
-
-    letter-spacing: -0.8px;
+    font-size: clamp(27px, 3vw, 36px);
+    font-weight: 750;
+    letter-spacing: -1px;
+    line-height: 1.2;
 }
 
-
-.data-header p {
+.checkout-brand p {
     margin: 0;
 
-    color: var(--text-secondary);
+    color: var(--sc-muted);
 
     font-size: 13px;
+    line-height: 1.5;
 }
 
 
 /* =========================================================
-   MAIN CARD
+   STAFF PROFILE
 ========================================================= */
 
-.entry-card {
-    width: 100%;
-
-    padding: 22px;
-
-    background: var(--surface-1);
-
-    border:
-        1px solid var(--border);
-
-    border-radius: 20px;
-
-    box-shadow:
-        var(--shadow-card);
-}
-
-
-/* =========================================================
-   CARD HEADING
-========================================================= */
-
-.card-heading {
+.checkout-staff {
     display: flex;
     align-items: center;
 
-    gap: 12px;
+    gap: 11px;
+    padding: 10px 15px;
 
-    padding-bottom: 16px;
-    margin-bottom: 18px;
+    background: var(--sc-surface);
 
-    border-bottom:
-        1px solid var(--divider);
+    border: 1px solid var(--sc-border);
+    border-radius: 12px;
 }
 
-
-.heading-icon {
-    width: 45px;
-    height: 45px;
-
-    flex-shrink: 0;
+.checkout-avatar {
+    width: 40px;
+    height: 40px;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    border:
-        1px solid var(--border-strong);
+    flex-shrink: 0;
 
-    border-radius: 13px;
+    color: var(--sc-gold-text);
+    background: var(--sc-gold-bg);
 
-    background:
-        linear-gradient(
-            135deg,
-            var(--accent-bg-strong),
-            var(--purple-bg)
-        );
+    border: 1px solid var(--sc-gold);
+    border-radius: 50%;
 
-    font-size: 20px;
+    font-size: 16px;
+    font-weight: 800;
 }
 
+.checkout-staff-info {
+    display: flex;
+    flex-direction: column;
 
-.card-heading h2 {
-    margin: 0 0 3px;
-
-    color: var(--text-main);
-
-    font-size: 19px;
+    gap: 4px;
 }
 
+.checkout-staff-info strong {
+    color: var(--sc-text);
 
-.card-heading p {
-    margin: 0;
-
-    color: var(--text-muted);
-
-    font-size: 11px;
+    font-size: 13px;
+    font-weight: 700;
 }
 
+.checkout-staff-info span {
+    color: var(--sc-muted);
 
-/* =========================================================
-   FORM
-========================================================= */
-
-.entry-form {
-    width: 100%;
+    font-size: 10px;
 }
 
 
 /* =========================================================
-   TOP ROW
+   MAIN CHECKOUT LAYOUT
 ========================================================= */
 
-.entry-top {
+.checkout-layout {
     display: grid;
 
     grid-template-columns:
-        minmax(260px, 1.35fr)
-        minmax(180px, 0.8fr)
-        minmax(230px, 1fr);
+        minmax(0, 1.5fr)
+        minmax(350px, 1fr);
 
-    gap: 13px;
+    align-items: start;
 
-    margin-bottom: 15px;
-}
+    gap: 24px;
 
-
-.top-field {
-    min-width: 0;
-}
-
-
-.top-field > label:first-child {
-    display: block;
-
-    margin-bottom: 6px;
-
-    color: var(--text-secondary);
-
-    font-size: 11px;
-    font-weight: 800;
-}
-
-
-/* =========================================================
-   STANDARD INPUT
-========================================================= */
-
-.top-field > input[type="text"],
-.field-block input,
-.field-block select {
     width: 100%;
-    height: 46px;
-
-    padding: 0 13px;
-
-    color: var(--text-main);
-
-    background: var(--input-bg);
-
-    border:
-        1px solid var(--input-border);
-
-    border-radius: 10px;
-
-    outline: none;
-
-    font: inherit;
-    font-size: 13px;
-
-    transition:
-        border-color 0.2s ease,
-        box-shadow 0.2s ease,
-        background 0.2s ease;
 }
 
+.checkout-catalog {
+    min-width: 0;
 
-.top-field > input[type="text"]::placeholder,
-.field-block input::placeholder {
-    color: var(--text-soft);
-}
+    padding: 24px;
 
+    background: var(--sc-bg);
 
-.top-field > input[type="text"]:focus,
-.field-block input:focus,
-.field-block select:focus {
-    border-color: var(--accent);
-
-    box-shadow:
-        0 0 0 3px
-        var(--accent-bg);
-}
-
-
-.field-block select option {
-    color: var(--text-main);
-
-    background: var(--surface-1);
+    border: 1px solid var(--sc-border);
+    border-radius: 20px;
 }
 
 
 /* =========================================================
-   STAFF
+   CATALOG HEADER
 ========================================================= */
 
-.staff-display {
-    height: 46px;
-
+.catalog-heading {
     display: flex;
     align-items: center;
+    justify-content: space-between;
 
-    gap: 10px;
+    gap: 12px;
 
-    padding: 5px 9px;
-
-    background:
-        linear-gradient(
-            90deg,
-            var(--accent-bg),
-            var(--purple-bg)
-        );
-
-    border:
-        1px solid var(--border-strong);
-
-    border-radius: 10px;
+    margin-bottom: 23px;
 }
 
+.catalog-heading h2,
+.bill-heading h2 {
+    margin: 0 0 5px;
 
-.staff-avatar {
-    width: 34px;
-    height: 34px;
+    color: var(--sc-text);
 
-    flex-shrink: 0;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    color: #ffffff;
-
-    background:
-        linear-gradient(
-            135deg,
-            var(--accent),
-            var(--accent-2)
-        );
-
-    border-radius: 9px;
-
-    font-size: 13px;
-    font-weight: 900;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
 }
 
+.catalog-heading p,
+.bill-heading p {
+    margin: 0;
 
-.staff-details {
-    min-width: 0;
-
-    flex: 1;
-
-    display: flex;
-    flex-direction: column;
-
-    gap: 1px;
-}
-
-
-.staff-details strong {
-    overflow: hidden;
-
-    color: var(--text-main);
+    color: var(--sc-muted);
 
     font-size: 12px;
-
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
-
-.staff-details span {
-    overflow: hidden;
-
-    color: var(--text-muted);
-
-    font-size: 9px;
-
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-
-.locked-badge {
+.catalog-count {
     flex-shrink: 0;
 
-    padding: 5px 7px;
-
-    color: var(--accent);
-
-    background: var(--accent-bg);
-
-    border:
-        1px solid var(--border);
-
-    border-radius: 7px;
-
-    font-size: 9px;
-    font-weight: 800;
-}
-
-
-/* =========================================================
-   PAYMENT
-========================================================= */
-
-.payment-box {
-    height: 46px;
-
-    display: flex !important;
-    align-items: center;
-
-    gap: 9px;
-
-    margin: 0 !important;
-
-    padding: 5px 11px;
-
-    cursor: pointer;
-
-    background: var(--input-bg);
-
-    border:
-        1px solid var(--input-border);
-
-    border-radius: 10px;
-
-    transition:
-        border-color 0.2s ease,
-        background 0.2s ease;
-}
-
-
-.payment-box:hover {
-    border-color: var(--border-strong);
-
-    background: var(--input-bg-hover);
-}
-
-
-.payment-box input {
-    width: 17px;
-    height: 17px;
-
-    flex-shrink: 0;
-
-    accent-color: var(--accent);
-}
-
-
-.payment-box div {
-    min-width: 0;
-
-    display: flex;
-    flex-direction: column;
-
-    gap: 1px;
-}
-
-
-.payment-box strong {
-    color: var(--text-main);
+    color: var(--sc-muted);
 
     font-size: 11px;
 }
 
 
-.payment-box span {
-    color: var(--text-muted);
+/* =========================================================
+   CATEGORY FILTERS
+========================================================= */
 
-    font-size: 9px;
+.checkout-filters {
+    display: flex;
+    align-items: center;
+
+    gap: 7px;
+
+    padding: 5px;
+    margin-bottom: 22px;
+
+    background: var(--sc-surface);
+
+    border: 1px solid var(--sc-border);
+    border-radius: 11px;
+}
+
+.filter-btn {
+    flex: 1;
+
+    min-height: 38px;
+
+    padding: 8px 12px;
+
+    color: var(--sc-muted);
+    background: transparent;
+
+    border: 1px solid transparent;
+    border-radius: 7px;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    transition:
+        color 0.2s ease,
+        background 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.filter-btn:hover {
+    color: var(--sc-text);
+
+    background: var(--sc-surface-hover);
+}
+
+.filter-btn.active {
+    color: var(--sc-gold-text);
+
+    background: var(--sc-gold-bg);
+
+    border-color: rgba(217, 184, 108, 0.3);
 }
 
 
@@ -429,487 +287,915 @@
    PRODUCT GRID
 ========================================================= */
 
-.product-grid {
-    display: grid;
-
-    grid-template-columns:
-        repeat(3, minmax(0, 1fr));
-
-    gap: 13px;
-}
-
-
-/* =========================================================
-   PRODUCT CARD
-========================================================= */
-
-.product-card {
-    min-width: 0;
-
-    display: flex;
-    flex-direction: column;
-
-    padding: 16px;
-
-    background: var(--surface-2);
-
-    border:
-        1px solid var(--border);
-
-    border-radius: 14px;
-
-    transition:
-        border-color 0.2s ease,
-        transform 0.2s ease,
-        background 0.2s ease;
-}
-
-
-.product-card:hover {
-    border-color: var(--border-strong);
-
-    transform: translateY(-1px);
-}
-
-
-/* =========================================================
-   PRODUCT HEADER
-========================================================= */
-
-.product-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    gap: 10px;
-
-    margin-bottom: 13px;
-}
-
-
-.product-title {
-    min-width: 0;
-
-    display: flex;
-    align-items: center;
-
-    gap: 9px;
-}
-
-
-.product-icon {
-    width: 34px;
-    height: 34px;
-
-    flex-shrink: 0;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    background: var(--surface-3);
-
-    border:
-        1px solid var(--border);
-
-    border-radius: 9px;
-
-    font-size: 16px;
-}
-
-
-.product-title > div:last-child {
-    min-width: 0;
-}
-
-
-.product-title span {
-    display: block;
-
-    margin-bottom: 1px;
-
-    color: var(--text-soft);
-
-    font-size: 8px;
-    font-weight: 900;
-}
-
-
-.product-title h3 {
-    margin: 0;
-
-    color: var(--text-main);
-
-    font-size: 15px;
-}
-
-
-.product-tag {
-    flex-shrink: 0;
-
-    padding: 4px 7px;
-
-    color: var(--accent);
-
-    background: var(--accent-bg);
-
-    border:
-        1px solid var(--border);
-
-    border-radius: 6px;
-
-    font-size: 8px;
-    font-weight: 800;
-}
-
-
-/* =========================================================
-   PRODUCT FIELDS
-========================================================= */
-
-.product-fields {
-    display: grid;
-
-    grid-template-columns:
-        minmax(0, 1.7fr)
-        minmax(75px, 0.7fr);
-
-    gap: 9px;
-}
-
-
-.water-fields {
-    grid-template-columns: 1fr;
-}
-
-
-.field-block {
-    min-width: 0;
-}
-
-
-.field-block label {
-    display: block;
-
-    margin-bottom: 5px;
-
-    color: var(--text-muted);
-
-    font-size: 9px;
-    font-weight: 800;
-}
-
-
-.field-block input,
-.field-block select {
-    height: 42px;
-
-    padding: 0 11px;
-
-    font-size: 12px;
-}
-
-
-/* =========================================================
-   PRICE LIST
-========================================================= */
-
-.price-list {
+.checkout-products {
     display: grid;
 
     grid-template-columns:
         repeat(2, minmax(0, 1fr));
 
-    gap: 7px;
-
-    margin-top: 11px;
+    gap: 14px;
 }
 
-
-.price-list div {
-    min-width: 0;
+.checkout-product {
+    position: relative;
 
     display: flex;
     flex-direction: column;
 
-    gap: 2px;
+    min-width: 0;
+    min-height: 175px;
 
-    padding: 7px 8px;
+    padding: 19px;
 
-    background: var(--surface-3);
+    color: var(--sc-text);
+    background: var(--sc-surface);
 
-    border:
-        1px solid var(--border);
+    border: 1px solid var(--sc-border);
+    border-radius: 14px;
 
+    text-align: left;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.checkout-product:hover {
+    transform: translateY(-2px);
+
+    background: var(--sc-surface-hover);
+
+    border-color: var(--sc-gold);
+
+    box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.12);
+}
+
+.checkout-product:active {
+    transform: scale(0.98);
+}
+
+.checkout-product.selected {
+    background: var(--sc-gold-bg);
+
+    border-color: var(--sc-gold);
+}
+
+.checkout-product-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+
+    margin-bottom: 16px;
+}
+
+
+/* =========================================================
+   PRODUCT ICON
+========================================================= */
+
+.checkout-product-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 46px;
+    height: 46px;
+
+    flex-shrink: 0;
+
+    color: var(--sc-gold-text);
+    background: var(--sc-gold-bg);
+
+    border: 1px solid rgba(217, 184, 108, 0.16);
+    border-radius: 11px;
+
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+}
+
+.product-add-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 27px;
+    height: 27px;
+
+    color: var(--sc-muted);
+
+    border: 1px solid var(--sc-border);
     border-radius: 8px;
+
+    font-size: 19px;
+    line-height: 1;
+}
+
+.checkout-product:hover .product-add-icon {
+    color: var(--sc-gold-text);
+
+    border-color: var(--sc-gold);
+}
+
+.checkout-product.selected .product-add-icon {
+    display: none;
+}
+
+.product-selected-qty {
+    padding: 5px 10px;
+
+    color: var(--sc-gold-text);
+    background: var(--sc-gold-bg);
+
+    border: 1px solid rgba(217, 184, 108, 0.3);
+    border-radius: 7px;
+
+    font-size: 11px;
+    font-weight: 700;
 }
 
 
-.price-list span {
-    color: var(--text-muted);
+/* =========================================================
+   PRODUCT INFORMATION
+========================================================= */
 
-    font-size: 8px;
+.checkout-product-info {
+    margin-bottom: 15px;
 }
 
+.checkout-product-info h3 {
+    margin: 0 0 5px;
 
-.price-list strong {
-    color: var(--text-main);
+    color: var(--sc-text);
+
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+}
+
+.checkout-product-info p {
+    margin: 0;
+
+    color: var(--sc-muted);
+
+    font-size: 11px;
+}
+
+.checkout-product-price {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 6px;
+
+    margin-top: auto;
+}
+
+.checkout-product-price strong {
+    color: var(--sc-gold-text);
+
+    font-size: 22px;
+    font-weight: 750;
+
+    letter-spacing: -0.6px;
+    font-variant-numeric: tabular-nums;
+}
+
+.checkout-product-price span {
+    color: var(--sc-muted);
 
     font-size: 10px;
 }
 
 
-.product-note {
-    margin-top: 7px;
-
-    padding: 6px 8px;
-
-    color: var(--text-muted);
-
-    background: var(--surface-3);
-
-    border:
-        1px solid var(--border);
-
-    border-radius: 7px;
-
-    font-size: 9px;
-}
-
-
 /* =========================================================
-   BREAD PRICES
+   CATALOG HINT
 ========================================================= */
 
-.bread-prices {
-    display: flex;
-    flex-wrap: wrap;
-
-    gap: 5px;
-
-    margin-top: 11px;
-}
-
-
-.bread-prices span {
-    flex: 1;
-
-    min-width: 90px;
-
-    padding: 6px 7px;
-
-    color: var(--text-muted);
-
-    background: var(--surface-3);
-
-    border:
-        1px solid var(--border);
-
-    border-radius: 7px;
-
-    font-size: 8px;
-}
-
-
-.bread-prices strong {
-    display: block;
-
-    margin-top: 2px;
-
-    color: var(--text-main);
-
-    font-size: 9px;
-}
-
-
-/* =========================================================
-   BOTTOM ROW
-========================================================= */
-
-.entry-bottom {
-    display: grid;
-
-    grid-template-columns:
-        minmax(0, 1fr)
-        minmax(260px, 0.45fr);
-
-    gap: 13px;
-
-    margin-top: 15px;
-}
-
-
-/* =========================================================
-   NOTE
-========================================================= */
-
-.entry-note {
-    min-width: 0;
-    min-height: 56px;
-
+.checkout-hint {
     display: flex;
     align-items: center;
 
     gap: 9px;
 
-    padding: 10px 12px;
+    margin-top: 20px;
+    padding: 13px 0 0;
 
-    background: var(--warning-bg);
+    color: var(--sc-muted);
 
-    border:
-        1px solid
-        color-mix(
-            in srgb,
-            var(--warning) 22%,
-            transparent
-        );
+    border-top: 1px solid var(--sc-border);
 
-    border-radius: 11px;
+    font-size: 11px;
+    line-height: 1.6;
 }
 
+.checkout-hint::before {
+    content: "i";
 
-.entry-note > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 17px;
+    height: 17px;
+
     flex-shrink: 0;
 
-    font-size: 16px;
-}
-
-
-.entry-note p {
-    margin: 0;
-
-    color: var(--text-secondary);
+    border: 1px solid var(--sc-muted);
+    border-radius: 50%;
 
     font-size: 10px;
-
-    line-height: 1.45;
+    font-weight: 700;
 }
 
 
 /* =========================================================
-   SUBMIT
+   RIGHT BILL PANEL
 ========================================================= */
 
-.submit-entry {
-    min-height: 56px;
+.checkout-bill {
+    position: sticky;
+    top: 24px;
 
+    min-width: 0;
+
+    padding: 23px;
+
+    background: var(--sc-surface);
+
+    border: 1px solid var(--sc-border);
+    border-radius: 20px;
+
+    box-shadow:
+        0 12px 35px rgba(0, 0, 0, 0.08);
+}
+
+.bill-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    margin-bottom: 21px;
+}
+
+.clear-cart-btn {
+    flex-shrink: 0;
+
+    padding: 7px 10px;
+
+    color: var(--sc-muted);
+    background: transparent;
+
+    border: 1px solid var(--sc-border);
+    border-radius: 7px;
+
+    font-size: 10px;
+    font-weight: 600;
+
+    transition: all 0.2s ease;
+}
+
+.clear-cart-btn:hover {
+    color: #ef8585;
+
+    background: rgba(239, 133, 133, 0.07);
+
+    border-color: rgba(239, 133, 133, 0.35);
+}
+
+
+/* =========================================================
+   WEEK INPUT
+========================================================= */
+
+.checkout-week {
+    margin-bottom: 18px;
+}
+
+.checkout-week label,
+.checkout-payment > label {
+    display: block;
+
+    margin-bottom: 8px;
+
+    color: var(--sc-muted);
+
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.checkout-week input {
+    width: 100%;
+    height: 43px;
+
+    padding: 0 13px;
+
+    color: var(--sc-text);
+    background: var(--sc-input);
+
+    border: 1px solid var(--sc-border);
+    border-radius: 9px;
+
+    font-size: 13px;
+
+    outline: none;
+
+    transition: border-color 0.2s ease;
+}
+
+.checkout-week input::placeholder {
+    color: var(--sc-muted);
+}
+
+.checkout-week input:focus {
+    border-color: var(--sc-gold);
+}
+
+
+/* =========================================================
+   CART
+========================================================= */
+
+.checkout-cart {
+    min-height: 180px;
+    max-height: 320px;
+
+    overflow-y: auto;
+
+    padding: 4px 3px 4px 0;
+
+    border-top: 1px solid var(--sc-border);
+    border-bottom: 1px solid var(--sc-border);
+
+    scrollbar-width: thin;
+    scrollbar-color:
+        var(--sc-border) transparent;
+}
+
+
+/* =========================================================
+   EMPTY CART
+========================================================= */
+
+.checkout-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 175px;
+
+    padding: 20px;
+
+    text-align: center;
+}
+
+.empty-cart-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 64px;
+    height: 64px;
+
+    margin-bottom: 13px;
+
+    color: var(--sc-muted);
+    background: var(--sc-input);
+
+    border: 1px solid var(--sc-border);
+    border-radius: 50%;
+}
+
+.checkout-empty strong {
+    color: var(--sc-text);
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.checkout-empty p {
+    margin: 6px 0 0;
+
+    color: var(--sc-muted);
+
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   CART ITEM
+========================================================= */
+
+.cart-item {
+    display: flex;
+    flex-direction: column;
+
+    gap: 11px;
+
+    padding: 15px 0;
+
+    border-bottom: 1px solid var(--sc-border);
+}
+
+.cart-item:last-child {
+    border-bottom: none;
+}
+
+.cart-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+}
+
+.cart-item-name {
+    color: var(--sc-text);
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.cart-item-total {
+    color: var(--sc-text);
+
+    font-size: 14px;
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.cart-item-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+}
+
+.cart-unit-price {
+    color: var(--sc-muted);
+
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   QUANTITY CONTROLS
+========================================================= */
+
+.cart-quantity {
     display: flex;
     align-items: center;
 
-    gap: 10px;
+    gap: 5px;
+}
 
-    padding: 0 15px;
+.qty-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-    cursor: pointer;
+    width: 29px;
+    height: 30px;
 
-    color: #ffffff;
+    padding: 0;
 
-    background:
-        linear-gradient(
-            100deg,
-            var(--accent),
-            var(--accent-2)
-        );
+    color: var(--sc-text);
+    background: var(--sc-input);
 
-    border: 0;
+    border: 1px solid var(--sc-border);
+    border-radius: 7px;
 
-    border-radius: 11px;
+    font-size: 16px;
+    font-weight: 600;
 
-    box-shadow:
-        0 9px 25px
-        rgba(0, 174, 202, 0.14);
+    transition: all 0.2s ease;
+}
 
-    transition:
-        transform 0.2s ease,
-        filter 0.2s ease,
-        box-shadow 0.2s ease;
+.qty-btn:hover {
+    color: var(--sc-gold-text);
+
+    border-color: var(--sc-gold);
+}
+
+.cart-qty-input {
+    width: 64px;
+    height: 30px;
+
+    padding: 0 4px;
+
+    color: var(--sc-text);
+    background: var(--sc-input);
+
+    border: 1px solid var(--sc-border);
+    border-radius: 7px;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    text-align: center;
+
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.cart-qty-input::-webkit-inner-spin-button,
+.cart-qty-input::-webkit-outer-spin-button {
+    margin: 0;
+
+    -webkit-appearance: none;
+}
+
+.cart-remove-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 28px;
+    height: 30px;
+
+    padding: 0;
+    margin-left: 3px;
+
+    color: var(--sc-muted);
+    background: transparent;
+
+    border: none;
+    border-radius: 6px;
+
+    transition: all 0.2s ease;
+}
+
+.cart-remove-btn:hover {
+    color: #ef8585;
+
+    background: rgba(239, 133, 133, 0.08);
 }
 
 
-.submit-entry:hover {
-    transform: translateY(-2px);
+/* =========================================================
+   BILL SUMMARY
+========================================================= */
 
-    filter: brightness(1.06);
-
-    box-shadow:
-        0 12px 30px
-        rgba(0, 174, 202, 0.20);
-}
-
-
-.save-icon {
-    font-size: 18px;
-}
-
-
-.submit-entry div {
+.checkout-summary {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
 
-    gap: 1px;
+    gap: 13px;
+
+    padding: 19px 0;
 }
 
+.summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 
-.submit-entry strong {
-    color: #ffffff;
+    gap: 12px;
+}
+
+.summary-row span {
+    color: var(--sc-muted);
 
     font-size: 12px;
 }
 
+.summary-row strong {
+    color: var(--sc-text);
 
-.submit-entry small {
-    color:
-        rgba(255, 255, 255, 0.72);
+    font-size: 13px;
+    font-weight: 650;
 
-    font-size: 8px;
+    font-variant-numeric: tabular-nums;
 }
 
-
-.submit-arrow {
-    margin-left: auto;
-
-    font-size: 19px;
+.summary-row .checkout-profit {
+    color: var(--sc-profit);
 }
 
 
 /* =========================================================
-   LIGHT MODE POLISH
+   GRAND TOTAL
 ========================================================= */
 
-html[data-theme="light"] .entry-card,
-html[data-theme="light"] .product-card {
+.summary-grand-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    padding-top: 17px;
+    margin-top: 3px;
+
+    border-top: 1px dashed var(--sc-border);
+}
+
+.summary-grand-total > div {
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+}
+
+.summary-grand-total span {
+    color: var(--sc-text);
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.summary-grand-total small {
+    color: var(--sc-muted);
+
+    font-size: 10px;
+}
+
+.summary-grand-total > strong {
+    color: var(--sc-gold-text);
+
+    font-size: clamp(23px, 2vw, 30px);
+    font-weight: 800;
+
+    letter-spacing: -1px;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================================
+   PAYMENT OPTIONS
+========================================================= */
+
+.checkout-payment {
+    padding-top: 17px;
+
+    border-top: 1px solid var(--sc-border);
+}
+
+.payment-options {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 10px;
+}
+
+.payment-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 9px;
+
+    min-height: 79px;
+
+    padding: 12px;
+
+    color: var(--sc-muted);
+    background: var(--sc-input);
+
+    border: 1px solid var(--sc-border);
+    border-radius: 11px;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.payment-option span {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.payment-option:hover {
+    color: var(--sc-text);
+
+    border-color: var(--sc-gold);
+}
+
+.payment-option.active {
+    color: var(--sc-gold-text);
+
+    background: var(--sc-gold-bg);
+
+    border-color: var(--sc-gold);
+}
+
+
+/* =========================================================
+   PAID CHECKBOX
+========================================================= */
+
+.checkout-paid {
+    display: flex;
+    align-items: center;
+
+    gap: 11px;
+
+    margin: 15px 0;
+    padding: 12px;
+
+    cursor: pointer;
+
+    background: var(--sc-input);
+
+    border: 1px solid var(--sc-border);
+    border-radius: 10px;
+}
+
+.checkout-paid input {
+    width: 17px;
+    height: 17px;
+
+    margin: 0;
+
+    flex-shrink: 0;
+
+    accent-color: var(--sc-gold);
+
+    cursor: pointer;
+}
+
+.checkout-paid > div {
+    display: flex;
+    flex-direction: column;
+
+    gap: 4px;
+}
+
+.checkout-paid strong {
+    color: var(--sc-text);
+
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.checkout-paid span {
+    color: var(--sc-muted);
+
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+
+/* =========================================================
+   COMPLETE ORDER BUTTON
+========================================================= */
+
+.checkout-submit {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    width: 100%;
+    min-height: 53px;
+
+    padding: 13px 16px;
+
+    color: #18160f;
+    background: var(--sc-gold);
+
+    border: none;
+    border-radius: 10px;
+
+    font-size: 13px;
+    font-weight: 750;
+
+    transition:
+        filter 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.checkout-submit strong {
+    color: #18160f;
+
+    font-size: 15px;
+    font-weight: 800;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.checkout-submit:not(:disabled):hover {
+    transform: translateY(-1px);
+
+    filter: brightness(1.08);
+
     box-shadow:
-        0 10px 28px
-        rgba(28, 71, 87, 0.05);
+        0 7px 22px rgba(217, 184, 108, 0.16);
+}
+
+.checkout-submit:disabled {
+    opacity: 0.4;
+
+    cursor: not-allowed;
 }
 
 
 /* =========================================================
-   MEDIUM DESKTOP / TABLET
+   LIGHT MODE
 ========================================================= */
 
-@media (max-width: 1150px) {
+html[data-theme="light"] .checkout-page {
+    --sc-bg: #ffffff;
+    --sc-surface: #f8f9fb;
+    --sc-surface-hover: #f0f1f4;
+    --sc-border: #e0e2e7;
+    --sc-text: #202228;
+    --sc-muted: #727782;
+    --sc-gold: #d9b86c;
+    --sc-gold-text: #8a651f;
+    --sc-gold-bg: rgba(217, 184, 108, 0.13);
+    --sc-input: #ffffff;
+    --sc-profit: #27815a;
+}
 
-    .product-grid {
+html[data-theme="light"] .checkout-bill {
+    box-shadow:
+        0 8px 28px rgba(0, 0, 0, 0.04);
+}
+
+
+/* =========================================================
+   LARGE DESKTOP
+========================================================= */
+
+@media (min-width: 1400px) {
+
+    .checkout-layout {
+        gap: 28px;
+    }
+
+    .checkout-catalog {
+        padding: 28px;
+    }
+
+    .checkout-bill {
+        padding: 26px;
+    }
+
+    .checkout-products {
+        gap: 17px;
+    }
+
+    .checkout-product {
+        min-height: 185px;
+        padding: 22px;
+    }
+
+    .checkout-product-info h3 {
+        font-size: 19px;
+    }
+
+    .checkout-product-price strong {
+        font-size: 25px;
+    }
+
+}
+
+
+/* =========================================================
+   SMALL DESKTOP
+========================================================= */
+
+@media (max-width: 1100px) {
+
+    .checkout-layout {
         grid-template-columns:
-            repeat(2, minmax(0, 1fr));
+            minmax(0, 1.15fr)
+            minmax(310px, 1fr);
+
+        gap: 16px;
     }
 
-
-    .bread-card {
-        grid-column: 1 / -1;
+    .checkout-catalog,
+    .checkout-bill {
+        padding: 18px;
     }
 
-
-    .entry-top {
-        grid-template-columns:
-            1fr 1fr;
+    .checkout-product {
+        padding: 15px;
     }
 
-
-    .staff-field {
-        grid-column: 1 / -1;
+    .checkout-product-price strong {
+        font-size: 20px;
     }
 
 }
@@ -919,25 +1205,23 @@ html[data-theme="light"] .product-card {
    TABLET
 ========================================================= */
 
-@media (max-width: 800px) {
+@media (max-width: 850px) {
 
-    .entry-card {
-        padding: 18px;
-    }
-
-
-    .product-grid {
+    .checkout-layout {
         grid-template-columns: 1fr;
     }
 
-
-    .bread-card {
-        grid-column: auto;
+    .checkout-bill {
+        position: static;
     }
 
+    .checkout-products {
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+    }
 
-    .entry-bottom {
-        grid-template-columns: 1fr;
+    .checkout-cart {
+        max-height: 360px;
     }
 
 }
@@ -949,54 +1233,107 @@ html[data-theme="light"] .product-card {
 
 @media (max-width: 600px) {
 
-    .data-header {
-        margin-bottom: 17px;
+    .checkout-header {
+        flex-wrap: wrap;
+
+        gap: 14px;
+
+        margin-bottom: 18px;
     }
 
-
-    .data-header h1 {
-        font-size: 26px;
+    .checkout-brand h1 {
+        font-size: 27px;
     }
 
-
-    .entry-card {
-        padding: 14px;
-
-        border-radius: 16px;
+    .checkout-brand p {
+        font-size: 11px;
     }
 
-
-    .card-heading {
-        margin-bottom: 15px;
-
-        padding-bottom: 14px;
+    .checkout-staff {
+        padding: 7px 11px;
     }
 
+    .checkout-avatar {
+        width: 32px;
+        height: 32px;
 
-    .entry-top {
-        grid-template-columns: 1fr;
+        font-size: 12px;
     }
 
+    .checkout-catalog,
+    .checkout-bill {
+        padding: 15px;
 
-    .staff-field {
-        grid-column: auto;
+        border-radius: 15px;
     }
 
-
-    .product-card {
-        padding: 13px;
+    .catalog-heading h2,
+    .bill-heading h2 {
+        font-size: 17px;
     }
 
-
-    .product-fields {
-        grid-template-columns:
-            minmax(0, 1.5fr)
-            minmax(70px, 0.65fr);
+    .catalog-heading p {
+        font-size: 10px;
     }
 
-
-    .locked-badge {
+    .catalog-count {
         display: none;
+    }
+
+    .checkout-products {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 10px;
+    }
+
+    .checkout-product {
+        min-height: 145px;
+
+        padding: 13px;
+
+        border-radius: 11px;
+    }
+
+    .checkout-product-icon {
+        width: 37px;
+        height: 37px;
+
+        font-size: 11px;
+    }
+
+    .checkout-product-top {
+        margin-bottom: 12px;
+    }
+
+    .checkout-product-info h3 {
+        font-size: 15px;
+    }
+
+    .checkout-product-info p {
+        font-size: 10px;
+    }
+
+    .checkout-product-price strong {
+        font-size: 19px;
+    }
+
+    .checkout-product-price span {
+        font-size: 9px;
+    }
+
+    .checkout-filters {
+        gap: 3px;
+    }
+
+    .filter-btn {
+        padding: 7px 5px;
+
+        font-size: 11px;
+    }
+
+    .checkout-submit {
+        min-height: 51px;
     }
 
 }
@@ -1006,298 +1343,39 @@ html[data-theme="light"] .product-card {
    SMALL MOBILE
 ========================================================= */
 
-@media (max-width: 420px) {
+@media (max-width: 360px) {
 
-    .product-fields {
-        grid-template-columns: 1fr;
+    .checkout-product {
+        padding: 10px;
     }
 
-
-    .price-list {
-        grid-template-columns: 1fr 1fr;
-    }
-
-
-    .bread-prices {
+    .checkout-product-price {
+        align-items: flex-start;
         flex-direction: column;
     }
 
-
-    .bread-prices span {
-        min-width: 0;
+    .checkout-product-price strong {
+        font-size: 17px;
     }
 
-
-    .submit-entry {
-        min-height: 54px;
+    .cart-qty-input {
+        width: 48px;
     }
 
 }
-/* =========================================
-   DESKTOP SIZE BOOST
-   Giữ layout gọn nhưng dễ nhìn hơn
-========================================= */
 
-@media (min-width: 1151px) {
 
-    .data-entry-page {
-        max-width: 1550px;
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .checkout-page *,
+    .checkout-page *::before,
+    .checkout-page *::after {
+        transition: none !important;
+        animation: none !important;
     }
 
-    .data-header {
-        margin-bottom: 26px;
-    }
-
-    .hello-badge {
-        font-size: 11px;
-    }
-
-    .data-header h1 {
-        font-size: 40px;
-    }
-
-    .data-header p {
-        font-size: 14px;
-    }
-
-
-    /* MAIN CARD */
-
-    .entry-card {
-        padding: 26px;
-        border-radius: 22px;
-    }
-
-
-    /* CARD HEADER */
-
-    .card-heading {
-        gap: 14px;
-        padding-bottom: 19px;
-        margin-bottom: 21px;
-    }
-
-    .heading-icon {
-        width: 50px;
-        height: 50px;
-        font-size: 22px;
-    }
-
-    .card-heading h2 {
-        font-size: 22px;
-    }
-
-    .card-heading p {
-        font-size: 12px;
-    }
-
-
-    /* TOP */
-
-    .entry-top {
-        gap: 16px;
-        margin-bottom: 18px;
-    }
-
-    .top-field > label:first-child {
-        margin-bottom: 7px;
-        font-size: 12px;
-    }
-
-    .top-field > input[type="text"] {
-        height: 52px;
-        padding: 0 15px;
-        font-size: 14px;
-    }
-
-
-    /* STAFF */
-
-    .staff-display {
-        height: 52px;
-        padding: 6px 11px;
-    }
-
-    .staff-avatar {
-        width: 39px;
-        height: 39px;
-        font-size: 15px;
-    }
-
-    .staff-details strong {
-        font-size: 14px;
-    }
-
-    .staff-details span {
-        font-size: 10px;
-    }
-
-    .locked-badge {
-        padding: 6px 9px;
-        font-size: 10px;
-    }
-
-
-    /* PAYMENT */
-
-    .payment-box {
-        height: 52px;
-        padding: 6px 13px;
-    }
-
-    .payment-box input {
-        width: 19px;
-        height: 19px;
-    }
-
-    .payment-box strong {
-        font-size: 13px;
-    }
-
-    .payment-box span {
-        font-size: 10px;
-    }
-
-
-    /* PRODUCT CARDS */
-
-    .product-grid {
-        gap: 16px;
-    }
-
-    .product-card {
-        min-height: 245px;
-        padding: 19px;
-        border-radius: 16px;
-    }
-
-    .product-header {
-        margin-bottom: 16px;
-    }
-
-    .product-icon {
-        width: 39px;
-        height: 39px;
-        font-size: 18px;
-    }
-
-    .product-title span {
-        font-size: 9px;
-    }
-
-    .product-title h3 {
-        font-size: 18px;
-    }
-
-    .product-tag {
-        padding: 5px 9px;
-        font-size: 9px;
-    }
-
-
-    /* INPUTS */
-
-    .product-fields {
-        gap: 11px;
-    }
-
-    .field-block label {
-        margin-bottom: 7px;
-        font-size: 11px;
-    }
-
-    .field-block input,
-    .field-block select {
-        height: 50px;
-        padding: 0 13px;
-        font-size: 14px;
-    }
-
-
-    /* PRICE */
-
-    .price-list {
-        gap: 9px;
-        margin-top: 13px;
-    }
-
-    .price-list div {
-        padding: 9px 10px;
-    }
-
-    .price-list span {
-        font-size: 10px;
-    }
-
-    .price-list strong {
-        font-size: 12px;
-    }
-
-    .product-note {
-        margin-top: 9px;
-        padding: 8px 10px;
-        font-size: 10px;
-    }
-
-
-    /* BREAD */
-
-    .bread-prices {
-        gap: 7px;
-        margin-top: 13px;
-    }
-
-    .bread-prices span {
-        padding: 8px 9px;
-        font-size: 9px;
-    }
-
-    .bread-prices strong {
-        font-size: 10px;
-    }
-
-
-    /* BOTTOM */
-
-    .entry-bottom {
-        gap: 16px;
-        margin-top: 18px;
-    }
-
-    .entry-note {
-        min-height: 64px;
-        padding: 12px 14px;
-    }
-
-    .entry-note > span {
-        font-size: 18px;
-    }
-
-    .entry-note p {
-        font-size: 11px;
-    }
-
-
-    /* SAVE */
-
-    .submit-entry {
-        min-height: 64px;
-        padding: 0 18px;
-    }
-
-    .save-icon {
-        font-size: 20px;
-    }
-
-    .submit-entry strong {
-        font-size: 14px;
-    }
-
-    .submit-entry small {
-        font-size: 9px;
-    }
-
-    .submit-arrow {
-        font-size: 21px;
-    }
 }

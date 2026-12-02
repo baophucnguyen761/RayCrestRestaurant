@@ -7788,13 +7788,17 @@ def edit_order(order_id):
         )
     )
 
+
 @app.route("/add", methods=["POST"])
 def add_order():
 
     if "staff_name" not in session:
         return redirect(url_for("login"))
 
-    # Luôn lấy nhân viên từ tài khoản đang đăng nhập
+    # =========================================
+    # STAFF INFORMATION
+    # =========================================
+
     staff_name = session.get("staff_name")
 
     week_name = request.form.get(
@@ -7802,40 +7806,124 @@ def add_order():
         ""
     ).strip()
 
-    if not week_name:
+    if not week_name or len(week_name) > 50:
+
+        flash(
+            "Tuần thống kê không hợp lệ.",
+            "error"
+        )
+
         return redirect(url_for("data_entry"))
 
-    if len(week_name) > 50:
+
+    # =========================================
+    # SMART CHECKOUT QUANTITIES
+    # =========================================
+
+    MAX_QUANTITY = 1000000
+
+    try:
+
+        combos = int(
+            request.form.get("combos", "0")
+        )
+
+        sub_combo = int(
+            request.form.get("sub_combo", "0")
+        )
+
+        water_single = int(
+            request.form.get("water_single", "0")
+        )
+
+        small_bread = int(
+            request.form.get("small_bread", "0")
+        )
+
+        bread_400 = int(
+            request.form.get("bread_400", "0")
+        )
+
+        bread_600 = int(
+            request.form.get("bread_600", "0")
+        )
+
+    except (ValueError, TypeError):
+
+        flash(
+            "Số lượng sản phẩm không hợp lệ.",
+            "error"
+        )
+
         return redirect(url_for("data_entry"))
 
-    combo_type = request.form["combo_type"]
-    combo_qty = int(request.form["combo_qty"])
 
-    water_single = int(request.form["water_single"])
+    quantities = [
+        combos,
+        sub_combo,
+        water_single,
+        small_bread,
+        bread_400,
+        bread_600
+    ]
 
-    bread_type = request.form["bread_type"]
-    bread_qty = int(request.form["bread_qty"])
 
-    paid = 1 if request.form.get("paid") == "1" else 0
+    # =========================================
+    # VALIDATE QUANTITIES
+    # =========================================
 
-    combos = 0
-    sub_combo = 0
+    if any(
+        quantity < 0 or quantity > MAX_QUANTITY
+        for quantity in quantities
+    ):
 
-    if combo_type == "main":
-        combos = combo_qty
-    elif combo_type == "sub":
-        sub_combo = combo_qty
+        flash(
+            "Số lượng sản phẩm vượt giới hạn cho phép.",
+            "error"
+        )
 
-    small_bread = 0
-    bread_400 = 0
-    bread_600 = 0
+        return redirect(url_for("data_entry"))
 
-    if bread_type == "small":
-        small_bread = bread_qty
-    elif bread_type == "bread_400":
-        bread_400 = bread_qty
-    elif bread_type == "bread_600":
-        bread_600 = bread_qty
+
+    if sum(quantities) <= 0:
+
+        flash(
+            "Vui lòng chọn ít nhất một sản phẩm.",
+            "error"
+        )
+
+        return redirect(url_for("data_entry"))
+
+
+    # =========================================
+    # PAYMENT METHOD
+    # =========================================
+
+    payment_method = request.form.get(
+        "payment_method",
+        "cash"
+    )
+
+    if payment_method not in ("cash", "bill"):
+
+        flash(
+            "Hình thức thanh toán không hợp lệ.",
+            "error"
+        )
+
+        return redirect(url_for("data_entry"))
+
+
+    paid = (
+        1
+        if request.form.get("paid") == "1"
+        else 0
+    )
+
+
+    # =========================================
+    # CALCULATE ORDER
+    # =========================================
 
     result = calculate_order(
         combos,
@@ -7845,55 +7933,114 @@ def add_order():
         bread_400,
         bread_600
     )
-       
+
+
+    # =========================================
+    # CREATED TIME - VIETNAM
+    # =========================================
+
+    created_at = vietnam_now().strftime(
+        "%Y-%m-%d %H:%M"
+    )
+
+
+    # =========================================
+    # SAVE ORDER
+    # =========================================
 
     db = get_db()
 
-    db.execute("""
-        INSERT INTO orders (
+    try:
+
+        db.execute("""
+            INSERT INTO orders (
+                staff_name,
+                week_name,
+
+                combos,
+                sub_combo,
+                water_single,
+                small_bread,
+                bread_400,
+                bread_600,
+
+                restaurant_total,
+                staff_total,
+                profit,
+
+                free_water,
+                combo_water,
+
+                payment_method,
+
+                bill_done,
+                bill_note,
+
+                paid,
+                created_at
+            )
+
+            VALUES (
+                ?, ?,
+                ?, ?, ?, ?, ?, ?,
+                ?, ?, ?,
+                ?, ?,
+                ?,
+                ?, ?,
+                ?, ?
+            )
+        """, (
+
             staff_name,
             week_name,
+
             combos,
             sub_combo,
             water_single,
             small_bread,
             bread_400,
             bread_600,
-            restaurant_total,
-            staff_total,
-            profit,
-            free_water,
-            combo_water,
-            bill_done,
-            bill_note,
+
+            result["restaurant_total"],
+            result["staff_total"],
+            result["profit"],
+
+            result["free_water"],
+            result["combo_water"],
+
+            payment_method,
+
+            0,
+            "",
+
             paid,
             created_at
-        )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """, (
-        staff_name,
-        week_name,
-        combos,
-        sub_combo,
-        water_single,
-        small_bread,
-        bread_400,
-        bread_600,
-        result["restaurant_total"],
-        result["staff_total"],
-        result["profit"],
-        result["free_water"],
-        result["combo_water"],
-        0,
-        "",
-        paid,
-        datetime.now().strftime("%Y-%m-%d %H:%M")
-    ))
 
-    db.commit()
+        ))
+
+        db.commit()
+
+    except Exception:
+
+        db.rollback()
+
+        app.logger.exception(
+            "[Smart Checkout] Lỗi lưu đơn hàng"
+        )
+
+        flash(
+            "Không thể lưu đơn hàng. Vui lòng thử lại.",
+            "error"
+        )
+
+        return redirect(url_for("data_entry"))
+
+
+    # =========================================
+    # SUCCESS
+    # =========================================
 
     return redirect(url_for("index"))
-
 
 
 @app.route("/manager-cost", methods=["GET", "POST"])

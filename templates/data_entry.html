@@ -14,464 +14,415 @@ Nhập dữ liệu | RayCrest Restaurant
 
 {% block content %}
 
-<div class="data-entry-page">
 
-    <!-- HEADER -->
-    <div class="data-header">
+<div class="checkout-page">
 
-        <div>
-            <div class="hello-badge">
+    <!-- PAGE HEADER -->
+    <header class="checkout-header">
+
+        <div class="checkout-brand">
+            <span class="checkout-eyebrow">
                 RAYCREST MANAGEMENT
-            </div>
+            </span>
 
-            <h1>
-                Xin chào, {{ session.get('staff_name', 'Nhân viên') }} 👋
-            </h1>
+            <h1>Tạo đơn hàng</h1>
 
-            <p>
-                Nhập dữ liệu bán hàng nhanh chóng và chính xác.
-            </p>
+            <p>Chọn sản phẩm và ghi nhận doanh số bán hàng.</p>
         </div>
 
-    </div>
+        <div class="checkout-staff">
 
-
-    <!-- MAIN CARD -->
-    <div class="entry-card">
-
-        <!-- CARD HEADER -->
-        <div class="card-heading">
-
-            <div class="heading-icon">
-                📦
+            <div class="checkout-avatar">
+                {{ (session.get('staff_name') or 'R')[0]|upper }}
             </div>
 
-            <div>
-                <h2>Nhập dữ liệu</h2>
-
-                <p>
-                    Ghi nhận combo, nước và bánh của bạn.
-                </p>
+            <div class="checkout-staff-info">
+                <strong>{{ session.get('staff_name') }}</strong>
+                <span>Nhân viên thực hiện</span>
             </div>
 
         </div>
 
+    </header>
 
-        <form
-            action="/add"
-            method="POST"
-            class="entry-form"
+
+    <!-- CHECKOUT FORM -->
+    <form
+        id="checkoutForm"
+        action="/add"
+        method="POST"
+        class="checkout-layout"
+    >
+
+        <input
+            type="hidden"
+            name="staff_name"
+            value="{{ session.get('staff_name') }}"
         >
 
-            <!-- =========================================
-                 TOP INFORMATION
-            ========================================== -->
+        <input type="hidden" name="combos" id="qty_cb1" value="0">
+        <input type="hidden" name="sub_combo" id="qty_cb2" value="0">
+        <input type="hidden" name="water_single" id="qty_water" value="0">
+        <input type="hidden" name="small_bread" id="qty_bread300" value="0">
+        <input type="hidden" name="bread_400" id="qty_bread400" value="0">
+        <input type="hidden" name="bread_600" id="qty_bread600" value="0">
 
-            <div class="entry-top">
+        <input
+            type="hidden"
+            name="payment_method"
+            id="paymentMethod"
+            value="cash"
+        >
 
-                <!-- STAFF -->
-                <div class="top-field staff-field">
 
-                    <label>
-                        👤 Nhân viên
-                    </label>
+        <!-- LEFT: PRODUCT CATALOG -->
+        <section class="checkout-catalog">
 
-                    <div class="staff-display">
+            <div class="catalog-heading">
 
-                        <div class="staff-avatar">
-                            {{ session.get('staff_name', 'R')[0]|upper }}
-                        </div>
-
-                        <div class="staff-details">
-
-                            <strong>
-                                {{ session.get('staff_name') }}
-                            </strong>
-
-                            <span>
-                                Tài khoản hiện tại
-                            </span>
-
-                        </div>
-
-                        <div class="locked-badge">
-                            🔒 Tự động
-                        </div>
-
-                    </div>
-
-                    <input
-                        type="hidden"
-                        name="staff_name"
-                        value="{{ session.get('staff_name') }}"
-                    >
-
+                <div>
+                    <h2>Danh mục sản phẩm</h2>
+                    <p>Chọn sản phẩm để thêm vào hóa đơn.</p>
                 </div>
 
-
-                <!-- WEEK -->
-                <div class="top-field">
-
-                    <label for="week_name">
-                        📅 Tuần
-                    </label>
-
-                    <input
-                        id="week_name"
-                        type="text"
-                        name="week_name"
-                        placeholder="Ví dụ: Tuần 19"
-                        required
-                    >
-
-                </div>
-
-
-                <!-- PAYMENT -->
-                <div class="top-field">
-
-                    <label>
-                        💳 Thanh toán
-                    </label>
-
-                    <label class="payment-box">
-
-                        <input
-                            type="checkbox"
-                            name="paid"
-                            value="1"
-                        >
-
-                        <div>
-                            <strong>
-                                Đã thanh toán
-                            </strong>
-
-                            <span>
-                                Bill đã được thanh toán
-                            </span>
-                        </div>
-
-                    </label>
-
-                </div>
+                <span class="catalog-count">
+                    6 sản phẩm
+                </span>
 
             </div>
 
 
-            <!-- =========================================
-                 PRODUCTS
-            ========================================== -->
-
-            <div class="product-grid">
-
-
-                <!-- =========================
-                     COMBO
-                ========================== -->
-
-                <section class="product-card combo-card">
-
-                    <div class="product-header">
-
-                        <div class="product-title">
-
-                            <div class="product-icon">
-                                🥤
-                            </div>
-
-                            <div>
-                                <span>01</span>
-                                <h3>Combo</h3>
-                            </div>
-
-                        </div>
-
-                        <span class="product-tag">
-                            Combo
-                        </span>
-
-                    </div>
-
-
-                    <div class="product-fields">
-
-                        <div class="field-block">
-
-                            <label for="combo_type">
-                                Loại combo
-                            </label>
-
-                            <select
-                                id="combo_type"
-                                name="combo_type"
-                            >
-
-                                <option value="main">
-                                    3 bánh + 2 nước
-                                </option>
-
-                                <option value="sub">
-                                    4 bánh + 4 nước
-                                </option>
-
-                            </select>
-
-                        </div>
-
-
-                        <div class="field-block quantity-field">
-
-                            <label for="combo_qty">
-                                Số lượng
-                            </label>
-
-                            <input
-                                id="combo_qty"
-                                type="number"
-                                name="combo_qty"
-                                value="0"
-                                min="0"
-                            >
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="price-list">
-
-                        <div>
-                            <span>🏪 Nhà hàng</span>
-                            <strong>$600 (CB1) -- $900 (CB2)</strong>
-                        </div>
-
-                        <div>
-                            <span>👤 Nhân viên</span>
-                            <strong>$1.000 (CB1) -- $1.500 (CB2)</strong>
-                        </div>
-
-                    </div>
-
-                </section>
-
-
-                <!-- =========================
-                     WATER
-                ========================== -->
-
-                <section class="product-card water-card">
-
-                    <div class="product-header">
-
-                        <div class="product-title">
-
-                            <div class="product-icon">
-                                🧃
-                            </div>
-
-                            <div>
-                                <span>02</span>
-                                <h3>Nước lẻ</h3>
-                            </div>
-
-                        </div>
-
-                        <span class="product-tag">
-                            Nước
-                        </span>
-
-                    </div>
-
-
-                    <div class="product-fields water-fields">
-
-                        <div class="field-block">
-
-                            <label for="water_single">
-                                Số lượng
-                            </label>
-
-                            <input
-                                id="water_single"
-                                type="number"
-                                name="water_single"
-                                value="0"
-                                min="0"
-                            >
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="price-list">
-
-                        <div>
-                            <span>🏪 Nhà hàng</span>
-                            <strong>$50</strong>
-                        </div>
-
-                        <div>
-                            <span>👤 Nhân viên</span>
-                            <strong>$80</strong>
-                        </div>
-
-                    </div>
-
-                </section>
-
-
-                <!-- =========================
-                     BREAD
-                ========================== -->
-
-                <section class="product-card bread-card">
-
-                    <div class="product-header">
-
-                        <div class="product-title">
-
-                            <div class="product-icon">
-                                🥪
-                            </div>
-
-                            <div>
-                                <span>03</span>
-                                <h3>Bánh lẻ</h3>
-                            </div>
-
-                        </div>
-
-                        <span class="product-tag">
-                            Bánh
-                        </span>
-
-                    </div>
-
-
-                    <div class="product-fields">
-
-                        <div class="field-block">
-
-                            <label for="bread_type">
-                                Loại bánh
-                            </label>
-
-                            <select
-                                id="bread_type"
-                                name="bread_type"
-                            >
-
-                                <option value="small">
-                                    Bánh 300
-                                </option>
-
-                                <option value="bread_400">
-                                    Bánh 400
-                                </option>
-
-                                <option value="bread_600">
-                                    Bánh 600
-                                </option>
-
-                            </select>
-
-                        </div>
-
-
-                        <div class="field-block quantity-field">
-
-                            <label for="bread_qty">
-                                Số lượng
-                            </label>
-
-                            <input
-                                id="bread_qty"
-                                type="number"
-                                name="bread_qty"
-                                value="0"
-                                min="0"
-                            >
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="bread-prices">
-
-                        <span>
-                            300
-                            <strong>$120 → $200</strong>
-                        </span>
-
-                        <span>
-                            400
-                            <strong>$180 → $300</strong>
-                        </span>
-
-                        <span>
-                            600
-                            <strong>$240 → $400</strong>
-                        </span>
-
-                    </div>
-
-                </section>
-
-            </div>
-
-
-            <!-- =========================================
-                 BOTTOM
-            ========================================== -->
-
-            <div class="entry-bottom">
-
-                <div class="entry-note">
-
-                    <span>💡</span>
-
-                    <p>
-                        Nhập nhiều loại bánh thì nhập từng lần riêng.
-                        Chỉ bill đã thanh toán mới được tính điểm.
-                    </p>
-
-                </div>
-
+            <!-- CATEGORY FILTERS -->
+            <div class="checkout-filters">
 
                 <button
-                    type="submit"
-                    class="submit-entry"
+                    type="button"
+                    class="filter-btn active"
+                    data-filter="all"
                 >
+                    Tất cả
+                </button>
 
-                    <span class="save-icon">
-                        💾
-                    </span>
+                <button
+                    type="button"
+                    class="filter-btn"
+                    data-filter="combo"
+                >
+                    Combo
+                </button>
 
-                    <div>
-                        <strong>
-                            Lưu dữ liệu
-                        </strong>
+                <button
+                    type="button"
+                    class="filter-btn"
+                    data-filter="water"
+                >
+                    Nước
+                </button>
 
-                        <small>
-                            Ghi nhận vào RayCrest
-                        </small>
-                    </div>
-
-                    <span class="submit-arrow">
-                        →
-                    </span>
-
+                <button
+                    type="button"
+                    class="filter-btn"
+                    data-filter="bread"
+                >
+                    Bánh
                 </button>
 
             </div>
 
-        </form>
 
-    </div>
+            <!-- PRODUCT GRID -->
+            <div class="checkout-products">
+
+                {% set products = [
+                    ('cb1', 'combo', 'Combo 1', 'Combo tiêu chuẩn', 1000, 600, 'CB1'),
+                    ('cb2', 'combo', 'Combo 2', 'Combo đặc biệt', 1500, 900, 'CB2'),
+                    ('water', 'water', 'Nước lẻ', '300 calo', 80, 50, 'N'),
+                    ('bread300', 'bread', 'Bánh 300', '300 calo', 200, 120, '300'),
+                    ('bread400', 'bread', 'Bánh 400', '400 calo', 300, 180, '400'),
+                    ('bread600', 'bread', 'Bánh 600', '600 calo', 400, 240, '600')
+                ] %}
+
+                {% for id, category, name, description, price, cost, icon in products %}
+
+                <button
+                    type="button"
+                    class="checkout-product"
+                    data-product="{{ id }}"
+                    data-category="{{ category }}"
+                    data-name="{{ name }}"
+                    data-price="{{ price }}"
+                    data-cost="{{ cost }}"
+                >
+
+                    <div class="checkout-product-top">
+
+                        <div class="checkout-product-icon">
+                            {{ icon }}
+                        </div>
+
+                        <span
+                            class="product-selected-qty"
+                            id="selected_{{ id }}"
+                            hidden
+                        >
+                            0
+                        </span>
+
+                        <span class="product-add-icon">
+                            +
+                        </span>
+
+                    </div>
+
+                    <div class="checkout-product-info">
+
+                        <h3>{{ name }}</h3>
+
+                        <p>{{ description }}</p>
+
+                    </div>
+
+                    <div class="checkout-product-price">
+
+                        <strong>
+                            ${{ "{:,}".format(price) }}
+                        </strong>
+
+                        <span>
+                            NH: ${{ "{:,}".format(cost) }}
+                        </span>
+
+                    </div>
+
+                </button>
+
+                {% endfor %}
+
+            </div>
+
+
+            <div class="checkout-hint">
+                Chọn sản phẩm và chỉnh sửa số lượng trực tiếp
+                trên hóa đơn bên cạnh.
+            </div>
+
+        </section>
+
+
+        <!-- RIGHT: CURRENT BILL -->
+        <aside class="checkout-bill">
+
+            <div class="bill-heading">
+
+                <div>
+                    <h2>Hóa đơn hiện tại</h2>
+                    <p>Thông tin đơn hàng mới</p>
+                </div>
+
+                <button
+                    type="button"
+                    id="clearCart"
+                    class="clear-cart-btn"
+                    title="Xóa toàn bộ sản phẩm"
+                >
+                    Xóa tất cả
+                </button>
+
+            </div>
+
+
+            <!-- WEEK -->
+            <div class="checkout-week">
+
+                <label for="week_name">
+                    Tuần thống kê
+                </label>
+
+                <input
+                    type="text"
+                    id="week_name"
+                    name="week_name"
+                    placeholder="Ví dụ: Tuần 30"
+                    required
+                >
+
+            </div>
+
+
+            <!-- CART -->
+            <div class="checkout-cart" id="checkoutCart">
+
+                <div class="checkout-empty">
+
+                    <div class="empty-cart-icon">
+
+                        <svg
+                            width="34"
+                            height="34"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <path d="M4 3h16v18l-4-2-4 2-4-2-4 2z"/>
+                            <path d="M8 8h8M8 12h8M8 16h4"/>
+                        </svg>
+
+                    </div>
+
+                    <strong>Chưa có sản phẩm</strong>
+
+                    <p>
+                        Chọn sản phẩm để tạo hóa đơn.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- TOTALS -->
+            <div class="checkout-summary">
+
+                <div class="summary-row">
+                    <span>Nhà hàng thu</span>
+                    <strong id="restaurantTotal">$0</strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Lợi nhuận nhân viên</span>
+                    <strong
+                        id="profitTotal"
+                        class="checkout-profit"
+                    >
+                        $0
+                    </strong>
+                </div>
+
+                <div class="summary-grand-total">
+
+                    <div>
+                        <span>Tổng thanh toán</span>
+
+                        <small id="cartItemCount">
+                            0 sản phẩm
+                        </small>
+                    </div>
+
+                    <strong id="checkoutTotal">
+                        $0
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- PAYMENT -->
+            <div class="checkout-payment">
+
+                <label>Hình thức thanh toán</label>
+
+                <div class="payment-options">
+
+                    <button
+                        type="button"
+                        class="payment-option active"
+                        data-payment="cash"
+                        aria-pressed="true"
+                    >
+
+                        <svg
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                        >
+                            <rect x="2" y="5" width="20" height="14" rx="2"/>
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M6 12h.01M18 12h.01"/>
+                        </svg>
+
+                        <span>Tiền mặt</span>
+
+                    </button>
+
+                    <button
+                        type="button"
+                        class="payment-option"
+                        data-payment="bill"
+                        aria-pressed="false"
+                    >
+
+                        <svg
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linejoin="round"
+                        >
+                            <path d="M4 3h16v18l-4-2-4 2-4-2-4 2z"/>
+                            <path d="M8 8h8M8 12h8M8 16h4"/>
+                        </svg>
+
+                        <span>Ghi Bill</span>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- PAID STATUS -->
+            <label class="checkout-paid">
+
+                <input
+                    type="checkbox"
+                    name="paid"
+                    value="1"
+                    id="checkoutPaid"
+                >
+
+                <div>
+                    <strong>Đã thanh toán</strong>
+                    <span>Chỉ bill đã thanh toán mới được tính điểm.</span>
+                </div>
+
+            </label>
+
+
+            <!-- SUBMIT -->
+            <button
+                type="submit"
+                class="checkout-submit"
+                id="checkoutSubmit"
+                disabled
+            >
+
+                <span>Hoàn tất đơn hàng</span>
+
+                <strong id="submitTotal">
+                    $0
+                </strong>
+
+            </button>
+
+        </aside>
+
+    </form>
 
 </div>
+
+<script
+    src="{{ url_for('static', filename='checkout.js') }}"
+    defer
+></script>
 
 {% endblock %}
