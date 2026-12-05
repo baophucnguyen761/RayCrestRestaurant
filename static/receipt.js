@@ -851,6 +851,146 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* ==================================================
+    DASHBOARD RECEIPT SELECTOR
+    ================================================== */
+
+    const dashboardReceiptBtn =
+        document.getElementById("dashboardReceiptBtn");
+
+    const receiptSelector =
+        document.getElementById("dashboardReceiptSelector");
+
+    const receiptWeekSelect =
+        document.getElementById("receiptWeekSelect");
+
+    const receiptStaffSelect =
+        document.getElementById("receiptStaffSelect");
+
+    const receiptSelectorClose =
+        document.getElementById("receiptSelectorClose");
+
+    const receiptSelectorView =
+        document.getElementById("receiptSelectorView");
+
+    const receiptSelectorEmpty =
+        document.getElementById("receiptSelectorEmpty");
+
+    const dashboardReceiptData =
+        document.getElementById("dashboardReceiptData");
+
+
+    if (
+        dashboardReceiptBtn &&
+        receiptSelector &&
+        receiptWeekSelect &&
+        receiptStaffSelect &&
+        receiptSelectorClose &&
+        receiptSelectorView &&
+        receiptSelectorEmpty &&
+        dashboardReceiptData
+    ) {
+
+        const staffByWeek = JSON.parse(
+            dashboardReceiptData.textContent
+        );
+
+
+        function updateReceiptStaffList() {
+
+            const week = receiptWeekSelect.value;
+
+            const staffList = staffByWeek[week] || [];
+
+            receiptStaffSelect.replaceChildren();
+
+            staffList.forEach(function (staff) {
+
+                const option = document.createElement("option");
+
+                option.value = staff.name;
+
+                option.textContent = staff.name;
+
+                option.dataset.rank = staff.rank;
+
+                option.dataset.points = staff.points;
+
+                receiptStaffSelect.appendChild(option);
+
+            });
+
+            const hasStaff = staffList.length > 0;
+
+            receiptStaffSelect.disabled = !hasStaff;
+
+            receiptSelectorView.disabled = !hasStaff;
+
+            receiptSelectorEmpty.hidden = hasStaff;
+
+        }
+
+
+        dashboardReceiptBtn.addEventListener(
+            "click",
+            function () {
+
+                updateReceiptStaffList();
+
+                receiptSelector.showModal();
+
+            }
+        );
+
+
+        receiptWeekSelect.addEventListener(
+            "change",
+            updateReceiptStaffList
+        );
+
+
+        receiptSelectorClose.addEventListener(
+            "click",
+            function () {
+
+                receiptSelector.close();
+
+            }
+        );
+
+
+        receiptSelectorView.addEventListener(
+            "click",
+            function () {
+
+                const option =
+                    receiptStaffSelect.selectedOptions[0];
+
+                if (!option) return;
+
+                const week = receiptWeekSelect.value;
+
+                receiptSelector.close();
+
+                dashboardReceiptBtn.dataset.staff =
+                    option.value;
+
+                dashboardReceiptBtn.dataset.week =
+                    week;
+
+                dashboardReceiptBtn.dataset.rank =
+                    option.dataset.rank;
+
+                dashboardReceiptBtn.dataset.points =
+                    option.dataset.points;
+
+                openReceipt(dashboardReceiptBtn);
+
+            }
+        );
+
+    }
+
+    /* ==================================================
        EVENT LISTENERS
     ================================================== */
 

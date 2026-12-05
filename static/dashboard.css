@@ -2615,3 +2615,237 @@ body.guide-modal-open {
         font-size: 15px;
     }
 }
+
+
+/* =========================================
+   DASHBOARD RECEIPT SELECTOR
+========================================= */
+
+.dashboard-receipt-selector {
+    width: 420px;
+    max-width: calc(100% - 32px);
+
+    padding: 0;
+    margin: auto;
+
+    background: #102733;
+    color: #ffffff;
+
+    border: 1px solid #29434f;
+    border-radius: 20px;
+
+    box-shadow: 0 20px 80px rgba(0,0,0,0.5);
+
+    overflow: hidden;
+}
+
+.dashboard-receipt-selector::backdrop {
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(5px);
+}
+
+.receipt-selector-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 20px 24px;
+
+    border-bottom: 1px solid #29434f;
+}
+
+.receipt-selector-header h3 {
+    margin: 0 0 5px;
+
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.receipt-selector-header span {
+    color: #8faab7;
+    font-size: 13px;
+}
+
+.receipt-selector-close {
+    width: 34px;
+    height: 34px;
+
+    padding: 0;
+
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+
+    color: #b9cbd5;
+    font-size: 28px;
+
+    cursor: pointer;
+}
+
+.receipt-selector-close:hover {
+    background: rgba(255,255,255,0.08);
+    color: white;
+}
+
+.receipt-selector-body {
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+    padding: 24px;
+}
+
+.receipt-selector-body label {
+    color: #b9cbd5;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.receipt-selector-body select {
+    width: 100%;
+
+    padding: 13px 15px;
+    margin-bottom: 8px;
+
+    background: #0b1d27;
+    color: #ffffff;
+
+    border: 1px solid #29434f;
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 14px;
+
+    outline: none;
+    cursor: pointer;
+}
+
+.receipt-selector-body select:focus {
+    border-color: #22c9ed;
+}
+
+.receipt-selector-view {
+    width: 100%;
+
+    padding: 14px;
+    margin-top: 8px;
+
+    background: linear-gradient(
+        135deg,
+        #00cfff,
+        #3185ed
+    );
+
+    color: #ffffff;
+
+    border: none;
+    border-radius: 12px;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.receipt-selector-view:hover {
+    filter: brightness(1.12);
+}
+
+.receipt-selector-view:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#receiptSelectorEmpty {
+    color: #8faab7;
+    font-size: 13px;
+}
+
+
+/* =========================================
+   DASHBOARD RECEIPT BUTTON
+========================================= */
+
+.dashboard-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.dashboard-receipt-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    padding: 14px 20px;
+
+    background: rgba(0, 207, 255, 0.06);
+    border: 1px solid rgba(0, 207, 255, 0.35);
+    border-radius: 14px;
+
+    color: #22c9ed;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+
+    white-space: nowrap;
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+}
+
+.dashboard-receipt-btn:hover {
+    background: rgba(0, 207, 255, 0.14);
+    border-color: #22c9ed;
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 5px 20px
+        rgba(0, 207, 255, 0.12);
+}
+
+.dashboard-receipt-btn span {
+    font-size: 17px;
+}
+
+@media (max-width: 600px) {
+
+    .dashboard-header-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .dashboard-header-actions > * {
+        flex: 1;
+        justify-content: center;
+    }
+
+}
+
+
+/* =========================================
+   DASHBOARD STAFF RECEIPT
+========================================= */
+
+.dashboard-staff-receipt {
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    transition: color 0.2s ease;
+}
+
+.dashboard-staff-receipt:hover {
+    color: #22c9ed;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}

@@ -5,10 +5,17 @@ Dashboard | RayCrest Restaurant
 {% endblock %}
 
 {% block head %}
+
 <link
     rel="stylesheet"
-    href="{{ url_for('static', filename='dashboard.css') }}"
+    href="{{ url_for('static', filename='dashboard.css') }}?v=2"
 >
+
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='receipt.css') }}?v=2"
+>
+
 {% endblock %}
 
 {% block content %}
@@ -37,13 +44,26 @@ Dashboard | RayCrest Restaurant
         </div>
 
 
-        <a
-            href="{{ url_for('data_entry') }}"
-            class="primary-action"
-        >
-            <span>＋</span>
-            Nhập dữ liệu
-        </a>
+        <div class="dashboard-header-actions">
+
+            <button
+                type="button"
+                id="dashboardReceiptBtn"
+                class="dashboard-receipt-btn"
+            >
+                <span>🧾</span>
+                Xem phiếu tổng kết
+            </button>
+
+            <a
+                href="{{ url_for('data_entry') }}"
+                class="primary-action"
+            >
+                <span>＋</span>
+                Nhập dữ liệu
+            </a>
+
+        </div>
 
     </section>
 
@@ -269,7 +289,29 @@ Dashboard | RayCrest Restaurant
                         <div class="rank-user">
 
                             <strong>
-                                {{ staff.staff_name }}
+
+                                {% if session.get('role') == 'manager'
+                                    or staff.staff_name|lower
+                                    == session.get('staff_name', '')|lower %}
+
+                                    <button
+                                        type="button"
+                                        class="receipt-trigger dashboard-staff-receipt"
+                                        data-staff="{{ staff.staff_name }}"
+                                        data-week="{{ current_week_name }}"
+                                        data-rank="{{ loop.index }}"
+                                        data-points="{{ staff.total_points or 0 }}"
+                                        title="Xem phiếu tổng kết"
+                                    >
+                                        {{ staff.staff_name }}
+                                    </button>
+
+                                {% else %}
+
+                                    {{ staff.staff_name }}
+
+                                {% endif %}
+
                             </strong>
 
                             <span>
@@ -475,13 +517,17 @@ Dashboard | RayCrest Restaurant
                 Hãy nhập dữ liệu đầu tiên để bắt đầu.
             </p>
 
-            <a
-                href="{{ url_for('data_entry') }}"
-                class="primary-action"
-            >
-                <span>＋</span>
-                Nhập dữ liệu
-            </a>
+            <div class="dashboard-header-actions">
+
+                <a
+                    href="{{ url_for('data_entry') }}"
+                    class="primary-action"
+                >
+                    <span>＋</span>
+                    Nhập dữ liệu
+                </a>
+
+            </div>
 
         </section>
 
@@ -489,6 +535,105 @@ Dashboard | RayCrest Restaurant
 
 </div>
 
+{% include "receipt_modal.html" %}
+<!-- DASHBOARD RECEIPT SELECTOR -->
+
+<dialog id="dashboardReceiptSelector"
+        class="dashboard-receipt-selector">
+
+    <div class="receipt-selector-header">
+
+        <div>
+            <h3>Phiếu tổng kết tuần</h3>
+            <span>RayCrest Restaurant</span>
+        </div>
+
+        <button
+            type="button"
+            id="receiptSelectorClose"
+            class="receipt-selector-close"
+            aria-label="Đóng"
+        >
+            ×
+        </button>
+
+    </div>
+
+    <div class="receipt-selector-body">
+
+        <label for="receiptWeekSelect">
+            Chọn tuần
+        </label>
+
+        <select id="receiptWeekSelect">
+
+            {% for week_name in weeks.keys() | list | reverse %}
+
+                <option value="{{ week_name }}">
+                    {{ week_name }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <label for="receiptStaffSelect">
+            Chọn nhân viên
+        </label>
+
+        <select id="receiptStaffSelect"></select>
+
+        <p id="receiptSelectorEmpty" hidden>
+            Không có dữ liệu trong tuần này.
+        </p>
+
+        <button
+            type="button"
+            id="receiptSelectorView"
+            class="receipt-selector-view"
+        >
+            🧾 Xem phiếu tổng kết
+        </button>
+
+    </div>
+
+</dialog>
+
+<!-- RECEIPT STAFF DATA -->
+
+<script type="application/json" id="dashboardReceiptData">
+{
+    {% for week_name, week_data in weeks.items() %}
+
+        {{ week_name | tojson }}: [
+
+            {% set allowed = namespace(items=[]) %}
+
+            {% for staff in week_data.staff_rank %}
+
+                {% if session.get('role') == 'manager'
+                    or staff.staff_name|lower
+                    == session.get('staff_name', '')|lower %}
+
+                    {% set allowed.items = allowed.items + [{
+                        "name": staff.staff_name,
+                        "rank": loop.index,
+                        "points": staff.total_points or 0
+                    }] %}
+
+                {% endif %}
+
+            {% endfor %}
+
+            {% for item in allowed.items %}
+                {{ item | tojson }}{% if not loop.last %},{% endif %}
+            {% endfor %}
+
+        ]{% if not loop.last %},{% endif %}
+
+    {% endfor %}
+}
+</script>
 
 <!-- =========================================
      BILL GUIDE MODAL
@@ -1293,5 +1438,26 @@ document.addEventListener(
     }
 );
 </script>
+
+{% endblock %}
+
+{% block scripts %}
+
+{{ super() }}
+
+<script
+    src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"
+    defer
+></script>
+
+<script
+    src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"
+    defer
+></script>
+
+<script
+    src="{{ url_for('static', filename='receipt.js') }}?v=4"
+    defer
+></script>
 
 {% endblock %}

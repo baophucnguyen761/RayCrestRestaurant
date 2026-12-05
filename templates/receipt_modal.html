@@ -1,0 +1,155 @@
+<div
+    id="receiptModal"
+    class="receipt-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="receiptModalTitle"
+    data-api="{{ url_for('ranking_receipt') }}"
+    hidden
+>
+
+    <div class="receipt-backdrop"></div>
+
+    <div class="receipt-dialog">
+
+        <!-- HEADER -->
+
+        <div class="receipt-toolbar">
+
+            <div>
+                <h3 id="receiptModalTitle">
+                    Phiếu tổng kết tuần
+                </h3>
+
+                <span>RayCrest Restaurant</span>
+            </div>
+
+            <button
+                type="button"
+                id="receiptClose"
+                class="receipt-close"
+                aria-label="Đóng phiếu"
+            >
+                ×
+            </button>
+
+        </div>
+
+        <!-- LOADING -->
+
+        <div
+            id="receiptLoading"
+            class="receipt-loading"
+            role="status"
+            hidden
+        >
+            <div class="receipt-spinner"></div>
+
+            <p>Đang tải dữ liệu...</p>
+        </div>
+
+        <!-- ERROR -->
+
+        <div
+            id="receiptError"
+            class="receipt-error"
+            role="alert"
+            hidden
+        ></div>
+
+        <!-- RECEIPT CONTENT -->
+
+        <div
+            id="receiptScroll"
+            class="receipt-scroll"
+            hidden
+        >
+
+            <div
+                id="receiptPaper"
+                class="receipt-paper"
+            >
+
+                <div class="receipt-brand">
+
+                    <img
+                        src="{{ url_for('static', filename='images/raycrest-logo.png') }}"
+                        alt="RayCrest Restaurant"
+                        class="receipt-logo"
+                    >
+
+                    <h1>RAYCREST</h1>
+
+                    <div class="receipt-brand-subtitle">
+                        RESTAURANT
+                    </div>
+
+                    <p>PHIẾU TỔNG KẾT NHÂN VIÊN</p>
+
+                </div>
+
+                <!-- DYNAMIC DATA -->
+
+                <div id="receiptContent"></div>
+
+                <!-- FOOTER -->
+
+                <div class="receipt-footer">
+
+                    <svg id="receiptBarcode"></svg>
+
+                    <div id="receiptBarcodeText"></div>
+
+                    <p>
+                        CẢM ƠN BẠN VÌ NHỮNG ĐÓNG GÓP!
+                    </p>
+
+                    <div>RayCrest Restaurant</div>
+
+                    <div class="receipt-website">
+                        raycrestrestaurant.onrender.com
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ACTION BUTTONS -->
+
+        <div
+            id="receiptActions"
+            class="receipt-actions"
+            hidden
+        >
+
+            <button
+                type="button"
+                id="receiptRefresh"
+                class="receipt-action-btn"
+            >
+                ↻ Làm mới
+            </button>
+
+            <button
+                type="button"
+                id="receiptDownload"
+                class="receipt-action-btn"
+            >
+                ↓ Tải ảnh
+            </button>
+
+            <button
+                type="button"
+                id="receiptPrint"
+                class="receipt-action-btn primary"
+            >
+                In hóa đơn
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
