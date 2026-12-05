@@ -92,7 +92,7 @@ Xếp hạng | RayCrest Restaurant
                 data-week="{{ selected_week }}"
                 data-rank="2"
                 data-points="{{ ranking_data[1].points }}"
-                title="View Weekly Receipt"
+                title="Xem phiếu tổng kết tuần"
             >
                 {{ ranking_data[1].name }}
             </button>
@@ -400,7 +400,7 @@ Xếp hạng | RayCrest Restaurant
                 type="button"
                 id="receiptClose"
                 class="receipt-close"
-                aria-label="Close receipt"
+                aria-label="Đóng phiếu"
             >
                 ×
             </button>
@@ -418,7 +418,7 @@ Xếp hạng | RayCrest Restaurant
         >
             <div class="receipt-spinner"></div>
 
-            <p>Loading receipt...</p>
+            <p>Đang tải dữ liệu...</p>
         </div>
 
 
@@ -461,7 +461,7 @@ Xếp hạng | RayCrest Restaurant
                         RESTAURANT
                     </div>
 
-                    <p>WEEKLY STAFF RECEIPT</p>
+                    <p>PHIẾU TỔNG KẾT NHÂN VIÊN</p>
 
                 </div>
 
@@ -480,7 +480,7 @@ Xếp hạng | RayCrest Restaurant
                     <div id="receiptBarcodeText"></div>
 
                     <p>
-                        THANK YOU FOR YOUR HARD WORK!
+                        CẢM ƠN BẠN VÌ NHỮNG ĐÓNG GÓP!
                     </p>
 
                     <div>RayCrest Restaurant</div>
@@ -509,7 +509,7 @@ Xếp hạng | RayCrest Restaurant
                 id="receiptRefresh"
                 class="receipt-action-btn"
             >
-                ↻ Refresh
+                ↻ Làm mới
             </button>
 
             <button
@@ -525,7 +525,7 @@ Xếp hạng | RayCrest Restaurant
                 id="receiptPrint"
                 class="receipt-action-btn primary"
             >
-                Print Receipt
+                In hóa đơn
             </button>
 
         </div>
@@ -553,7 +553,7 @@ Xếp hạng | RayCrest Restaurant
 ></script>
 
 <script
-    src="{{ url_for('static', filename='receipt.js') }}?v=2"
+    src="{{ url_for('static', filename='receipt.js') }}?v=3"
     defer
 ></script>
 
