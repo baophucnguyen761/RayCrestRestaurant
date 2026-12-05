@@ -112,6 +112,19 @@ document.addEventListener("DOMContentLoaded", function () {
         const finance = data.finance;
         const settlement = data.settlement;
 
+        const weekStatusVN = {
+            "IN PROGRESS": "ĐANG DIỄN RA",
+            "WEEK ENDED": "ĐÃ KẾT THÚC",
+            "UPCOMING": "CHƯA BẮT ĐẦU"
+        };
+
+        const paymentStatusVN = {
+            "PAID": "ĐÃ THANH TOÁN",
+            "UNPAID": "CHƯA THANH TOÁN",
+            "NO BALANCE DUE": "KHÔNG CÒN CÔNG NỢ",
+            "PARTIALLY SETTLED / ADJUSTED": "ĐÃ THANH TOÁN MỘT PHẦN / ĐIỀU CHỈNH"
+        };
+
         let html = "";
 
 
@@ -121,12 +134,12 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="receipt-divider"></div>
 
             <div class="receipt-week-title">
-                WEEK ${escapeHTML(data.week_number)}
+                TUẦN ${escapeHTML(data.week_number)}
             </div>
         `;
 
         html += receiptRow(
-            "EMPLOYEE",
+            "NHÂN VIÊN",
             data.staff_name
         );
 
@@ -136,29 +149,29 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         html += receiptRow(
-            "RANK",
+            "XẾP HẠNG",
             "#" + String(selectedRank).padStart(2, "0")
         );
 
         html += receiptRow(
-            "START DATE",
+            "NGÀY BẮT ĐẦU",
             data.start_date
         );
 
         html += receiptRow(
-            "END DATE",
+            "NGÀY KẾT THÚC",
             data.end_date
         );
 
         html += receiptRow(
-            "WEEK STATUS",
-            data.week_status
+            "TRẠNG THÁI TUẦN",
+            weekStatusVN[data.week_status] ?? data.week_status
         );
 
 
         /* SALES SUMMARY */
 
-        html += receiptSection("SALES SUMMARY");
+        html += receiptSection("THỐNG KÊ BÁN HÀNG");
 
         html += receiptRow(
             "COMBO 1",
@@ -171,33 +184,33 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         html += receiptRow(
-            "FOOD - 300 CAL",
+            "BÁNH - 300 CAL",
             formatNumber(sales.bread_300)
         );
 
         html += receiptRow(
-            "FOOD - 400 CAL",
+            "BÁNH - 400 CAL",
             formatNumber(sales.bread_400)
         );
 
         html += receiptRow(
-            "FOOD - 600 CAL",
+            "BÁNH - 600 CAL",
             formatNumber(sales.bread_600)
         );
 
         html += receiptRow(
-            "DRINKS",
+            "NƯỚC UỐNG",
             formatNumber(sales.water)
         );
 
         html += receiptRow(
-            "TOTAL COMBOS",
+            "TỔNG COMBO",
             formatNumber(sales.total_combos),
             "receipt-bold"
         );
 
         html += receiptRow(
-            "TOTAL POINTS",
+            "TỔNG ĐIỂM",
             formatNumber(data.points ?? selectedPoints),
             "receipt-bold"
         );
@@ -205,45 +218,45 @@ document.addEventListener("DOMContentLoaded", function () {
 
         /* PAYMENT METHODS */
 
-        html += receiptSection("PAYMENT METHODS");
+        html += receiptSection("HÌNH THỨC THANH TOÁN");
 
         html += receiptRow(
-            "CASH COMBOS",
+            "COMBO TIỀN MẶT",
             formatNumber(sales.cash_combos)
         );
 
         html += receiptRow(
-            "BILL COMBOS",
+            "COMBO GHI BILLS",
             formatNumber(sales.bill_combos)
         );
 
 
         /* FINANCIAL SUMMARY */
 
-        html += receiptSection("FINANCIAL SUMMARY");
+        html += receiptSection("TỔNG KẾT TÀI CHÍNH");
 
         html += receiptRow(
-            "TOTAL SALES",
+            "TỔNG DOANH THU",
             formatMoney(finance.total_sales)
         );
 
         html += receiptRow(
-            "DISCOUNT",
+            "GIẢM GIÁ",
             formatMoney(finance.discount)
         );
 
         html += receiptRow(
-            "RESTAURANT SHARE",
+            "NHÀ HÀNG THU",
             formatMoney(finance.restaurant_share)
         );
 
         html += receiptRow(
-            "EMPLOYEE PROFIT",
+            "LỢI NHUẬN NHÂN VIÊN",
             formatMoney(finance.employee_profit)
         );
 
         html += receiptRow(
-            "BONUS",
+            "THƯỞNG",
             formatMoney(finance.bonus)
         );
 
@@ -252,7 +265,7 @@ document.addEventListener("DOMContentLoaded", function () {
         `;
 
         html += receiptRow(
-            "TOTAL EARNINGS",
+            "TỔNG THU NHẬP",
             formatMoney(finance.total_earnings),
             "receipt-total"
         );
@@ -260,15 +273,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
         /* WEEKLY SETTLEMENT */
 
-        html += receiptSection("WEEKLY SETTLEMENT");
+        html += receiptSection("KIỂM TRA CUỐI TUẦN");
 
         html += receiptRow(
-            "STAFF TO RESTAURANT",
+            "NHÂN VIÊN PHẢI TRẢ NHÀ HÀNG",
             formatMoney(settlement.staff_to_restaurant)
         );
 
         html += receiptRow(
-            "RESTAURANT TO STAFF",
+            "NHÀ HÀNG TRẢ NHÂN VIÊN",
             formatMoney(settlement.restaurant_to_staff)
         );
 
@@ -282,7 +295,7 @@ document.addEventListener("DOMContentLoaded", function () {
         html += `
             <div class="receipt-amount-due">
 
-                <div>AMOUNT DUE</div>
+                <div>CÒN PHẢI TRẢ</div>
 
                 <strong>
                     ${formatMoney(settlement.amount_due)}
@@ -295,15 +308,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (settlement.staff_to_restaurant > 0) {
 
-            paymentDirection = "STAFF PAYS RESTAURANT";
+            paymentDirection = "NHÂN VIÊN THANH TOÁN NHÀ HÀNG";
 
         } else if (settlement.restaurant_to_staff > 0) {
 
-            paymentDirection = "RESTAURANT PAYS STAFF";
+            paymentDirection = "NHÀ HÀNG THANH TOÁN CHO NHÂN VIÊN";
 
         } else {
 
-            paymentDirection = "NO OUTSTANDING BALANCE";
+            paymentDirection = "KHÔNG CÒN NỢ";
 
         }
 
@@ -313,8 +326,8 @@ document.addEventListener("DOMContentLoaded", function () {
             </div>
 
             <div class="receipt-payment-status">
-                PAYMENT STATUS:
-                ${escapeHTML(settlement.payment_status)}
+                TRẠNG THÁI THANH TOÁN:
+                ${escapeHTML(paymentStatusVN[settlement.payment_status] ?? settlement.payment_status)}
             </div>
         `;
 
@@ -324,7 +337,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (settlement.settled_at) {
 
             html += receiptRow(
-                "SETTLED AT",
+                "THANH TOÁN VÀO LÚC",
                 settlement.settled_at
             );
 
@@ -333,7 +346,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (settlement.settled_by) {
 
             html += receiptRow(
-                "SETTLED BY",
+                "NGƯỜI XÁC NHẬN",
                 settlement.settled_by
             );
 
@@ -346,7 +359,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="receipt-divider"></div>
 
             <div class="receipt-updated">
-                LAST UPDATED<br>
+                CẬP NHẬT LẦN CUỐI<br>
                 ${escapeHTML(data.updated_at)}
             </div>
         `;
