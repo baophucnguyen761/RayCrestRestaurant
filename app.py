@@ -5755,6 +5755,320 @@ def ranking():
         weeks=weeks,
         selected_week=selected_week
     )
+ 
+
+# =========================================================
+# WEEKLY STAFF RECEIPT API
+# =========================================================
+
+@app.route("/ranking/receipt")
+def ranking_receipt():
+
+    if "staff_name" not in session:
+        return jsonify({
+            "success": False,
+            "error": "Bạn chưa đăng nhập."
+        }), 401
+
+    staff_name = request.args.get("staff", "").strip()
+    week_name = request.args.get("week", "").strip()
+
+    if not staff_name or not week_name:
+        return jsonify({
+            "success": False,
+            "error": "Thiếu thông tin nhân viên hoặc tuần."
+        }), 400
+
+    # Manager xem tất cả.
+    # Nhân viên chỉ xem Receipt của mình.
+
+    if not is_manager():
+        if staff_name.casefold() != session.get(
+            "staff_name", ""
+        ).casefold():
+
+            return jsonify({
+                "success": False,
+                "error": "Bạn không có quyền xem Receipt này."
+            }), 403
+
+    db = get_db()
+
+    # =====================================================
+    # SALES SUMMARY
+    # =====================================================
+
+    summary = db.execute("""
+        SELECT
+            COUNT(*) AS order_count,
+
+            COALESCE(SUM(combos), 0) AS cb1,
+            COALESCE(SUM(sub_combo), 0) AS cb2,
+
+            COALESCE(SUM(water_single), 0) AS water,
+            COALESCE(SUM(small_bread), 0) AS bread_300,
+            COALESCE(SUM(bread_400), 0) AS bread_400,
+            COALESCE(SUM(bread_600), 0) AS bread_600,
+
+            COALESCE(SUM(staff_total), 0) AS total_sales,
+            COALESCE(SUM(restaurant_total), 0) AS restaurant_share,
+            COALESCE(SUM(profit), 0) AS employee_profit,
+
+            COALESCE(
+                SUM(business_discount_amount), 0
+            ) AS discount
+
+        FROM orders
+
+        WHERE week_name = ?
+          AND LOWER(staff_name) = LOWER(?)
+          AND paid = 1
+
+    """, (
+        week_name,
+        staff_name
+    )).fetchone()
+
+    if not summary["order_count"]:
+        return jsonify({
+            "success": False,
+            "error": "Không tìm thấy dữ liệu Receipt."
+        }), 404
+
+    # =====================================================
+    # EXISTING PAYMENT CALCULATION
+    # =====================================================
+
+    payment = get_effective_week_payment(
+        db,
+        staff_name,
+        week_name
+    )
+
+    final_balance = payment["final_balance"]
+
+    # =====================================================
+    # SETTLEMENT
+    # =====================================================
+
+    settlement = db.execute("""
+        SELECT
+            amount,
+            settled_at,
+            settled_by
+
+        FROM staff_settlements
+
+        WHERE week_name = ?
+          AND LOWER(staff_name) = LOWER(?)
+
+        LIMIT 1
+
+    """, (
+        week_name,
+        staff_name
+    )).fetchone()
+
+    settled_amount = (
+        settlement["amount"]
+        if settlement
+        else 0
+    )
+
+    remaining_balance = (
+        final_balance - settled_amount
+    )
+
+    # =====================================================
+    # REWARD
+    # =====================================================
+
+    reward = db.execute("""
+        SELECT
+            COALESCE(
+                SUM(rd.reward_amount), 0
+            ) AS total_reward
+
+        FROM reward_details rd
+
+        JOIN reward_periods rp
+            ON rp.id = rd.reward_period_id
+
+        WHERE rp.week_name = ?
+          AND LOWER(rd.staff_name) = LOWER(?)
+
+    """, (
+        week_name,
+        staff_name
+    )).fetchone()
+
+    bonus = reward["total_reward"] or 0
+
+    # =====================================================
+    # WEEK DATE RANGE
+    # =====================================================
+
+    week_number = get_week_number(week_name)
+
+    base_date = datetime(2026, 9, 28).date()
+    base_week = 21
+
+    start_date = base_date + timedelta(
+        weeks=week_number - base_week
+    )
+
+    end_date = start_date + timedelta(days=6)
+
+    current_date = vietnam_now().date()
+
+    if current_date > end_date:
+        week_status = "WEEK ENDED"
+    elif current_date < start_date:
+        week_status = "UPCOMING"
+    else:
+        week_status = "IN PROGRESS"
+
+    # =====================================================
+    # PAYMENT STATUS
+    # =====================================================
+
+    if remaining_balance == 0:
+
+        payment_status = (
+            "PAID" if settled_amount else "NO BALANCE DUE"
+        )
+
+    elif settled_amount != 0:
+
+        payment_status = "PARTIALLY SETTLED / ADJUSTED"
+
+    else:
+
+        payment_status = "UNPAID"
+
+    # =====================================================
+    # RECEIPT ID
+    # =====================================================
+
+    staff_record = db.execute("""
+        SELECT id, name
+        FROM staff
+        WHERE LOWER(name) = LOWER(?)
+        LIMIT 1
+    """, (staff_name,)).fetchone()
+
+    if staff_record:
+
+        receipt_id = (
+            f"RC-W{week_number:02d}-"
+            f"{staff_record['id']:04d}"
+        )
+
+        display_name = staff_record["name"]
+
+    else:
+
+        receipt_id = (
+            f"RC-W{week_number:02d}-"
+            f"{staff_name.upper()}"
+        )
+
+        display_name = staff_name
+
+    # =====================================================
+    # RETURN RECEIPT DATA
+    # =====================================================
+
+    return jsonify({
+
+        "success": True,
+
+        "restaurant": "RayCrest Restaurant",
+        "receipt_id": receipt_id,
+        "staff_name": display_name,
+
+        "week_name": week_name,
+        "week_number": week_number,
+
+        "start_date": start_date.strftime("%m/%d/%Y"),
+        "end_date": end_date.strftime("%m/%d/%Y"),
+
+        "week_status": week_status,
+
+        "updated_at": vietnam_now().strftime(
+            "%m/%d/%Y %I:%M:%S %p"
+        ),
+
+        "sales": {
+
+            "cb1": summary["cb1"],
+            "cb2": summary["cb2"],
+
+            "total_combos": (
+                summary["cb1"] + summary["cb2"]
+            ),
+
+            "water": summary["water"],
+            "bread_300": summary["bread_300"],
+            "bread_400": summary["bread_400"],
+            "bread_600": summary["bread_600"],
+
+            "cash_combos": payment["cash_combos"],
+            "bill_combos": payment["bill_combos"]
+
+        },
+
+        "finance": {
+
+            "total_sales": summary["total_sales"],
+            "discount": summary["discount"],
+
+            "restaurant_share": summary["restaurant_share"],
+            "employee_profit": summary["employee_profit"],
+
+            "bonus": bonus,
+
+            "total_earnings": (
+                summary["employee_profit"] + bonus
+            )
+
+        },
+
+        "settlement": {
+
+            "final_balance": final_balance,
+            "settled_amount": settled_amount,
+            "remaining_balance": remaining_balance,
+
+            "staff_to_restaurant": max(
+                remaining_balance, 0
+            ),
+
+            "restaurant_to_staff": max(
+                -remaining_balance, 0
+            ),
+
+            "amount_due": abs(remaining_balance),
+
+            "payment_status": payment_status,
+
+            "settled_at": (
+                settlement["settled_at"]
+                if settlement
+                else None
+            ),
+
+            "settled_by": (
+                settlement["settled_by"]
+                if settlement
+                else None
+            )
+
+        }
+
+    })
+ 
+ 
     
 @app.route("/statistics")
 def statistics():
