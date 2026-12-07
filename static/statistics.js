@@ -1,373 +1,178 @@
-/* =========================================================
-   RAYCREST STATISTICS
-   PREMIUM OCEAN & GOLD
-========================================================= */
-
 "use strict";
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", () => {
+    const root = document.querySelector(".stats-page.rc-premium");
+    if (!root) return;
 
-    initializeStatisticsChart();
-    initializeDayCards();
+    const canvas = root.querySelector("#dailyChart");
+    const source = document.getElementById("statisticsChartData");
 
-});
+    function drawChart() {
+        if (!canvas || !source || typeof Chart === "undefined") return;
 
+        try {
+            const data = JSON.parse(source.textContent);
+            const theme = getComputedStyle(root);
 
-/* =========================================================
-   DAILY PERFORMANCE CHART
-========================================================= */
+            const color = name =>
+                theme.getPropertyValue(name).trim();
 
-function initializeStatisticsChart() {
+            Chart.getChart(canvas)?.destroy();
 
-    const canvas = document.getElementById("dailyChart");
+            new Chart(canvas, {
+                type: "bar",
 
-    const dataElement = document.getElementById(
-        "statisticsChartData"
-    );
+                data: {
+                    labels: data.labels,
 
-    if (!canvas || !dataElement) {
-        return;
-    }
+                    datasets: [
+                        {
+                            label: "Điểm",
+                            data: data.points,
 
-    if (typeof Chart === "undefined") {
-        console.error("Chart.js is not loaded.");
-        return;
-    }
+                            backgroundColor: context => {
+                                const { ctx, chartArea } = context.chart;
 
-    let chartData;
+                                if (!chartArea) return "#d9b66f";
 
-    try {
+                                const gradient = ctx.createLinearGradient(
+                                    0,
+                                    chartArea.top,
+                                    0,
+                                    chartArea.bottom
+                                );
 
-        chartData = JSON.parse(
-            dataElement.textContent
-        );
+                                gradient.addColorStop(0, "#f1ce83");
+                                gradient.addColorStop(1, "#b58a4340");
 
-    } catch (error) {
+                                return gradient;
+                            },
 
-        console.error(
-            "Invalid statistics chart data:",
-            error
-        );
+                            borderRadius: 4,
+                            maxBarThickness: 48,
+                            order: 2
+                        },
 
-        return;
-    }
+                        {
+                            type: "line",
+                            label: "Combo",
+                            data: data.combos,
 
-    const chartLabels = chartData.labels || [];
-    const chartPoints = chartData.points || [];
-    const chartCombos = chartData.combos || [];
+                            borderColor: color("--green"),
+                            backgroundColor: color("--green"),
 
-    const ctx = canvas.getContext("2d");
-
-    if (!ctx) {
-        return;
-    }
-
-
-    /* GOLD GRADIENT */
-
-    const goldGradient = ctx.createLinearGradient(
-        0, 0, 0, 300
-    );
-
-    goldGradient.addColorStop(
-        0,
-        "rgba(243, 217, 158, 0.95)"
-    );
-
-    goldGradient.addColorStop(
-        1,
-        "rgba(181, 138, 67, 0.25)"
-    );
-
-
-    /* DESTROY EXISTING CHART */
-
-    const existingChart = Chart.getChart(canvas);
-
-    if (existingChart) {
-        existingChart.destroy();
-    }
-
-
-    /* CREATE CHART */
-
-    new Chart(canvas, {
-
-        type: "bar",
-
-        data: {
-
-            labels: chartLabels,
-
-            datasets: [
-
-                {
-                    type: "bar",
-
-                    label: "Điểm",
-
-                    data: chartPoints,
-
-                    backgroundColor: goldGradient,
-
-                    borderColor: "#d9b66f",
-
-                    borderWidth: 1,
-
-                    borderRadius: 7,
-
-                    maxBarThickness: 42,
-
-                    order: 2
-                },
-
-                {
-                    type: "line",
-
-                    label: "Combo",
-
-                    data: chartCombos,
-
-                    borderColor: "#50d9ae",
-
-                    backgroundColor: "#50d9ae",
-
-                    pointBackgroundColor: "#50d9ae",
-
-                    pointBorderColor: "#d9fff1",
-
-                    pointBorderWidth: 2,
-
-                    pointRadius: 4,
-
-                    pointHoverRadius: 7,
-
-                    borderWidth: 2.5,
-
-                    tension: 0.35,
-
-                    order: 1
-                }
-
-            ]
-
-        },
-
-
-        options: {
-
-            responsive: true,
-
-            maintainAspectRatio: false,
-
-            animation: {
-
-                duration: window.matchMedia(
-                    "(prefers-reduced-motion: reduce)"
-                ).matches ? 0 : 700
-
-            },
-
-            interaction: {
-
-                mode: "index",
-
-                intersect: false
-
-            },
-
-            plugins: {
-
-                legend: {
-                    display: false
-                },
-
-                tooltip: {
-
-                    backgroundColor: "#071e29",
-
-                    titleColor: "#f3d99e",
-
-                    bodyColor: "#edf5f7",
-
-                    borderColor:
-                        "rgba(217, 182, 111, 0.35)",
-
-                    borderWidth: 1,
-
-                    padding: 14,
-
-                    cornerRadius: 10,
-
-                    displayColors: true,
-
-                    callbacks: {
-
-                        label: function (context) {
-
-                            const value =
-                                context.parsed.y ?? 0;
-
-                            return (
-                                context.dataset.label
-                                + ": "
-                                + Number(value).toLocaleString(
-                                    "en-US"
-                                )
-                            );
-
+                            pointRadius: 3,
+                            borderWidth: 2,
+                            tension: .25,
+                            order: 1
                         }
-
-                    }
-
-                }
-
-            },
-
-            scales: {
-
-                x: {
-
-                    grid: {
-                        display: false
-                    },
-
-                    border: {
-                        display: false
-                    },
-
-                    ticks: {
-
-                        color: "#91adb7",
-
-                        font: {
-
-                            size: 11,
-
-                            weight: "600"
-
-                        }
-
-                    }
-
+                    ]
                 },
 
-                y: {
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
 
-                    beginAtZero: true,
-
-                    border: {
-                        display: false
+                    interaction: {
+                        mode: "index",
+                        intersect: false
                     },
 
-                    grid: {
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
 
-                        color:
-                            "rgba(217, 182, 111, 0.08)"
-
+                        tooltip: {
+                            callbacks: {
+                                label: c =>
+                                    `${c.dataset.label}: ${Number(
+                                        c.parsed.y ?? 0
+                                    ).toLocaleString("en-US")}`
+                            }
+                        }
                     },
 
-                    ticks: {
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            },
 
-                        color: "#91adb7",
+                            ticks: {
+                                color: color("--muted"),
+                                font: {
+                                    size: 10
+                                }
+                            }
+                        },
 
-                        precision: 0,
+                        y: {
+                            beginAtZero: true,
 
-                        padding: 10
+                            grid: {
+                                color: color("--chart-grid")
+                            },
 
+                            ticks: {
+                                color: color("--muted"),
+                                precision: 0,
+                                maxTicksLimit: 5,
+
+                                font: {
+                                    size: 10
+                                }
+                            }
+                        }
                     }
-
                 }
+            });
 
-            }
-
+        } catch (error) {
+            console.error("Statistics chart:", error);
         }
-
-    });
-
-}
-
-
-/* =========================================================
-   DAILY FLIP CARDS
-========================================================= */
-
-function initializeDayCards() {
-
-    const cards = document.querySelectorAll(
-        ".rc-premium .day-card.is-flippable"
-    );
-
-    cards.forEach(function (card) {
-
-        card.setAttribute(
-            "aria-pressed",
-            "false"
-        );
-
-        card.addEventListener(
-            "click",
-            function () {
-
-                flipDayCard(card);
-
-            }
-        );
-
-        card.addEventListener(
-            "keydown",
-            function (event) {
-
-                flipDayCardKey(event, card);
-
-            }
-        );
-
-    });
-
-}
-
-
-/* =========================================================
-   FLIP CARD
-========================================================= */
-
-function flipDayCard(card) {
-
-    if (
-        !card ||
-        !card.classList.contains("is-flippable")
-    ) {
-        return;
     }
 
-    const isFlipped = card.classList.toggle(
-        "flipped"
+    drawChart();
+
+    new MutationObserver(drawChart).observe(
+        document.documentElement,
+        {
+            attributes: true,
+            attributeFilter: ["data-theme"]
+        }
     );
 
-    card.setAttribute(
-        "aria-pressed",
-        String(isFlipped)
+    root.querySelectorAll(
+        ".day-card.is-flippable"
+    ).forEach(card => {
+
+        card.setAttribute("aria-pressed", "false");
+
+        const flip = () =>
+            card.setAttribute(
+                "aria-pressed",
+                String(card.classList.toggle("flipped"))
+            );
+
+        card.addEventListener("click", flip);
+
+        card.addEventListener("keydown", event => {
+            if (
+                event.key === "Enter" ||
+                event.key === " "
+            ) {
+                event.preventDefault();
+                flip();
+            }
+        });
+    });
+
+    const dialog = root.querySelector("#rcCostDialog");
+
+    root.querySelector("#rcCostOpen")?.addEventListener(
+        "click",
+        () => dialog?.showModal()
     );
-
-}
-
-
-/* =========================================================
-   KEYBOARD SUPPORT
-========================================================= */
-
-function flipDayCardKey(event, card) {
-
-    if (
-        event.key === "Enter" ||
-        event.key === " "
-    ) {
-
-        event.preventDefault();
-
-        flipDayCard(card);
-
-    }
-
-}
+});

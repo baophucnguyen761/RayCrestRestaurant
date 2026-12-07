@@ -1,34 +1,77 @@
+
 {% extends "base.html" %}
 
-{% block title %}
-Thống kê | RayCrest
-{% endblock %}
-
+{% block title %}Thống kê | RayCrest{% endblock %}
 
 {% block head %}
 
-<link
-    rel="stylesheet"
-    href="{{ url_for('static', filename='statistics.css') }}?v=13"
->
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='statistics.css') }}?v=16">
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js" defer></script>
 
 {% endblock %}
 
 
 {% block content %}
 
+{% macro money(v) %}
+${{ '{:,.0f}'.format(v or 0) }}
+{% endmacro %}
+
+{% macro num(v) %}
+{{ '{:,}'.format(v or 0) }}
+{% endmacro %}
 
 
-<div class="stats-page rc-premium {% if is_manager %}rc-manager{% else %}rc-staff{% endif %}">
+<!-- =========================================
+     METRIC COMPONENT
+========================================= -->
+
+{% macro metric(label, value, note='', kind='') %}
+
+<div class="rc-metric {{ kind }}">
+
+    <span class="rc-metric-icon" aria-hidden="true">
+
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.6">
+
+            <path d="M3 8l9-5 9 5-9 5-9-5z
+                     M3 12l9 5 9-5
+                     M3 16l9 5 9-5"/>
+
+        </svg>
+
+    </span>
+
+    <span>{{ label }}</span>
+
+    <strong>{{ value }}</strong>
+
+    {% if note %}
+    <small>{{ note }}</small>
+    {% endif %}
+
+</div>
+
+{% endmacro %}
+
+
+<!-- =========================================
+     STATISTICS PAGE
+========================================= -->
+
+<div class="stats-page rc-premium {{ 'rc-manager' if is_manager else 'rc-staff' }}">
 
 
     <!-- =====================================
          HEADER
     ====================================== -->
 
-    <div class="stats-header">
+    <header class="stats-header">
 
         <div>
 
@@ -36,228 +79,319 @@ Thống kê | RayCrest
                 RAYCREST ANALYTICS
             </span>
 
-            {% if is_manager %}
+            <h1>
+                {{ 'Thống kê nhà hàng' if is_manager else 'Thống kê của tôi' }}
+            </h1>
 
-                <h1>📊 Thống kê nhà hàng</h1>
-
-                <p>
-                    Theo dõi hoạt động của RayCrest
-                    theo từng ngày trong tuần.
-                </p>
-
-            {% else %}
-
-                <h1>📊 Thống kê của tôi</h1>
-
-                <p>
-                    Xin chào
-                    <strong>
-                        {{ session.get('staff_name') }}
-                    </strong>,
-                    đây là thành tích của bạn.
-                </p>
-
-            {% endif %}
+            <p class="rc-subtitle">
+                Theo dõi hoạt động kinh doanh trong tuần.
+            </p>
 
         </div>
 
 
-        <!-- WEEK SELECT -->
+        <div class="rc-controls">
 
-        <form
-            class="week-select-box"
-            method="GET"
-            action="{{ url_for('statistics') }}"
-        >
+            {% if is_manager and cost_summary %}
 
-            <label>
-                TUẦN ĐANG XEM
-            </label>
+            <button type="button" id="rcCostOpen">
+                Đơn giá nguyên liệu
+            </button>
 
-            <select
-                name="week"
-                onchange="this.form.submit()"
-            >
+            {% endif %}
 
-                {% if not weeks %}
+
+            <form method="GET"
+                  action="{{ url_for('statistics') }}">
+
+                <select name="week"
+                        aria-label="Chọn tuần"
+                        onchange="this.form.submit()">
+
+                    {% for week in weeks %}
+
+                    <option value="{{ week }}"
+                        {% if week == selected_week %}
+                        selected
+                        {% endif %}>
+
+                        {{ week }}
+
+                    </option>
+
+                    {% else %}
 
                     <option>
                         Chưa có tuần
                     </option>
 
-                {% endif %}
+                    {% endfor %}
 
+                </select>
 
-                {% for week in weeks %}
+            </form>
 
-                    <option
-                        value="{{ week }}"
-                        {% if week == selected_week %}
-                            selected
-                        {% endif %}
-                    >
-                        {{ week }}
-                    </option>
-
-                {% endfor %}
-
-            </select>
-
-        </form>
-
-    </div>
-
-
-
-    <!-- =====================================
-         SUMMARY
-    ====================================== -->
-
-    {% macro money(value) %}${{ "{:,.0f}".format(value or 0) }}{% endmacro %}
-    {% macro metric(label, value, note='') %}
-    <div class="summary-card rc-metric"><div><span>{{ label }}</span><strong>{{ value }}</strong><small>{{ note }}</small></div></div>
-    {% endmacro %}
-    <div class="rc-overview">
-    {% if is_manager and cost_summary %}
-        <section class="rc-hero analytics-card">
-            <span class="section-label">WEEKLY COST · CB2</span>
-            <h2>Giá vốn nguyên liệu</h2>
-            <div class="rc-hero-amount">{{ money(cost_summary.cb2_total_cost) }}</div>
-            <p>{{ cost_summary.cb2_quantity }} CB2 × {{ money(cost_summary.cb2_unit_cost) }}</p>
-            <small>Chưa bao gồm CB1 và món lẻ.</small>
-        </section>
-        <section class="rc-finance analytics-card">
-            <span class="section-label">CB2 PERFORMANCE</span>
-            <h2>Lợi nhuận CB2 ước tính</h2>
-            <div class="rc-hero-amount">{{ money(cost_summary.cb2_net_profit) }}</div>
-            <div class="rc-cost-bar" role="img" aria-label="Giá vốn {{ cost_summary.cost_percentage }}%, lợi nhuận {{ cost_summary.profit_percentage }}%">
-                <div class="rc-cost-fill" style="width: {{ cost_summary.cost_percentage }}%; background: #d8b46a; height: 8px;"></div>
-            </div>
-            <p>Giá vốn {{ cost_summary.cost_percentage }}% · Lợi nhuận {{ cost_summary.profit_percentage }}%</p>
-            <small>Ước tính theo giá chuẩn, chưa trừ giảm giá.</small>
-        </section>
-    {% elif not is_manager and employee_summary %}
-        <section class="rc-hero analytics-card">
-            <span class="section-label">PERSONAL EARNINGS</span>
-            <h2>Thu nhập trong tuần</h2>
-            <div class="rc-hero-amount">{{ money(employee_summary.total_income) }}</div>
-            <p>Chưa bao gồm tiền thưởng</p>
-        </section>
-        <section class="rc-finance analytics-card">
-            <span class="section-label">PERSONAL SALES</span>
-            <h2>Doanh số cá nhân</h2>
-            <div class="rc-hero-amount">{{ money(employee_summary.total_sales) }}</div>
-            <p>{{ employee_summary.bill_combos }} combo ghi bill</p>
-        </section>
-    {% endif %}
-    </div>
-    <div class="summary-grid">
-        {{ metric('Combo đã bán', total_combos + total_sub_combo, 'CB1: ' ~ total_combos ~ ' · CB2: ' ~ total_sub_combo) }}
-        {{ metric('Tổng điểm', total_points) }}
-        {{ metric('Bill hoàn thành', total_records) }}
-        {% if is_manager %}
-        {{ metric('Nhà hàng thu', money(total_restaurant), selected_week) }}
-        {% endif %}
-    </div>
-    {% if is_manager %}
-    <details class="rc-settlement analytics-card">
-        <summary>Chi tiết công nợ và thanh toán</summary>
-        <div class="summary-grid">
-            {{ metric('Đã thu', money(total_collected)) }}
-            {{ metric('Chưa thu', money(total_uncollected)) }}
-            {{ metric('Đã trả NV', money(total_staff_paid)) }}
-            {{ metric('Chưa trả NV', money(total_staff_unpaid)) }}
-            {{ metric('Lợi nhuận (chỉ số cũ)', money(total_profit)) }}
         </div>
-    </details>
-    {% endif %}
+
+    </header>
+
 
     <!-- =====================================
-         CHART
+         OVERVIEW METRICS
     ====================================== -->
 
-    <section class="analytics-card">
+    <div class="rc-kpis">
+
+        {{ metric(
+            'Combo đã bán',
+            num(total_combos + total_sub_combo),
+            'CB1: ' ~ total_combos
+            ~ ' · CB2: ' ~ total_sub_combo
+        ) }}
 
 
-        <div class="analytics-heading">
+        {% if is_manager %}
 
-            <div>
+            {{ metric(
+                'Nhà hàng thu',
+                money(total_restaurant),
+                selected_week or ''
+            ) }}
 
-                <span class="section-label">
-                    DAILY PERFORMANCE
-                </span>
+
+            {% if cost_summary %}
+
+                {{ metric(
+                    'Giá vốn CB2',
+                    money(cost_summary.cb2_total_cost),
+                    num(cost_summary.cb2_quantity)
+                    ~ ' CB2 × '
+                    ~ money(cost_summary.cb2_unit_cost)
+                ) }}
+
+                {{ metric(
+                    'Lợi nhuận CB2 ước tính',
+                    money(cost_summary.cb2_net_profit),
+                    'Theo giá chuẩn, chưa trừ giảm giá',
+                    'rc-positive'
+                ) }}
+
+            {% endif %}
+
+
+        {% elif employee_summary %}
+
+            {{ metric(
+                'Doanh số cá nhân',
+                money(employee_summary.total_sales)
+            ) }}
+
+            {{ metric(
+                'Thu nhập trong tuần',
+                money(employee_summary.total_income),
+                'Chưa gồm thưởng',
+                'rc-positive'
+            ) }}
+
+            {{ metric(
+                'Combo ghi bill',
+                num(employee_summary.bill_combos)
+            ) }}
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- =====================================
+         CHARTS
+    ====================================== -->
+
+    <div class="rc-charts">
+
+
+        <!-- WEEKLY PERFORMANCE -->
+
+        <section class="analytics-card">
+
+            <div class="analytics-heading">
 
                 <h2>
-                    📈 Hoạt động trong
-                    {{ selected_week }}
+                    Hoạt động trong tuần
                 </h2>
 
-                <p>
-                    Thành tích từ Thứ 2 đến
-                    Chủ Nhật.
-                </p>
+                <div class="chart-legend">
+
+                    <span>
+                        <i class="point-dot"></i>
+                        Điểm
+                    </span>
+
+                    <span>
+                        <i class="combo-dot"></i>
+                        Combo
+                    </span>
+
+                </div>
 
             </div>
 
 
-            <div class="chart-legend">
+            {% if selected_week %}
+
+            <div class="chart-wrapper">
+
+                <canvas id="dailyChart"
+                        aria-label="Biểu đồ điểm và combo"
+                        role="img">
+                </canvas>
+
+            </div>
+
+            {% else %}
+
+            <p>Chưa có dữ liệu</p>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- FINANCIAL BREAKDOWN -->
+
+        <section class="analytics-card rc-breakdown">
+
+            <h2>
+                {{ 'Cơ cấu CB2' if is_manager else 'Tổng quan cá nhân' }}
+            </h2>
+
+
+            {% if is_manager and cost_summary %}
+
+            <div class="rc-ring-row">
+
+
+                <div class="rc-ring {{ 'rc-ring-empty' if not cost_summary.cb2_revenue else '' }}"
+                     style="--share:{{ cost_summary.cost_percentage | float }}%">
+
+                    <div>
+
+                        <strong>
+                            {{ money(cost_summary.cb2_revenue) }}
+                        </strong>
+
+                        <small>
+                            Phần thu CB2 chuẩn
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <div class="rc-ring-labels">
+
+                    <span>
+                        Giá vốn · {{ cost_summary.cost_percentage }}%
+                    </span>
+
+                    <strong>
+                        {{ money(cost_summary.cb2_total_cost) }}
+                    </strong>
+
+
+                    <span>
+                        Phần còn lại · {{ cost_summary.profit_percentage }}%
+                    </span>
+
+                    <strong>
+                        {{ money(cost_summary.cb2_net_profit) }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <small>
+                Chưa gồm CB1, món lẻ và giảm giá.
+            </small>
+
+            {% endif %}
+
+
+            <div class="rc-mini">
 
                 <span>
-                    <i class="point-dot"></i>
                     Điểm
+                    <b>{{ num(total_points) }}</b>
                 </span>
 
                 <span>
-                    <i class="combo-dot"></i>
-                    Combo
+                    Bill
+                    <b>{{ num(total_records) }}</b>
                 </span>
 
             </div>
 
-        </div>
+        </section>
 
-
-
-        {% if selected_week %}
-
-        <div class="chart-wrapper">
-
-            <canvas id="dailyChart"></canvas>
-
-        </div>
-
-        {% else %}
-
-        <div class="empty-state">
-
-            <div>📊</div>
-
-            <strong>
-                Chưa có dữ liệu
-            </strong>
-
-            <span>
-                Hãy nhập dữ liệu để bắt đầu
-                thống kê.
-            </span>
-
-        </div>
-
-        {% endif %}
-
-
-    </section>
-
+    </div>
 
 
     <!-- =====================================
-         DAILY CARDS
+         SETTLEMENT - MANAGER ONLY
+    ====================================== -->
+
+    {% if is_manager %}
+
+    <details class="rc-settlement">
+
+        <summary>
+            Chi tiết công nợ và thanh toán
+        </summary>
+
+        <div class="rc-settlement-grid">
+
+            {{ metric(
+                'Đã thu',
+                money(total_collected)
+            ) }}
+
+            {{ metric(
+                'Chưa thu',
+                money(total_uncollected)
+            ) }}
+
+            {{ metric(
+                'Đã trả NV',
+                money(total_staff_paid)
+            ) }}
+
+            {{ metric(
+                'Chưa trả NV',
+                money(total_staff_unpaid)
+            ) }}
+
+            {{ metric(
+                'Lợi nhuận (chỉ số cũ)',
+                money(total_profit)
+            ) }}
+
+        </div>
+
+    </details>
+
+    {% endif %}
+
+
+    <!-- =====================================
+         DAILY BREAKDOWN
     ====================================== -->
 
     {% if selected_week %}
 
     <section class="daily-section">
-
 
         <div class="daily-heading">
 
@@ -268,7 +402,7 @@ Thống kê | RayCrest
                 </span>
 
                 <h2>
-                    📅 Chi tiết từng ngày
+                    Chi tiết từng ngày
                 </h2>
 
             </div>
@@ -282,22 +416,35 @@ Thống kê | RayCrest
 
             <div
                 class="day-card
-                {% if day.total_records > 0 %} has-data{% endif %}
-                {% if is_manager and day.total_records > 0 %} is-flippable{% endif %}"
+
+                {% if day.total_points > 0 and day.total_points == (daily_data | map(attribute='total_points') | max) %}
+                    rc-peak
+                {% endif %}
+
+                {% if day.total_records > 0 %}
+                    has-data
+                {% endif %}
 
                 {% if is_manager and day.total_records > 0 %}
-                role="button"
-                tabindex="0"
+                    is-flippable
+                {% endif %}"
+
+                {% if is_manager and day.total_records > 0 %}
+                    role="button"
+                    tabindex="0"
                 {% endif %}
             >
 
+
                 <div class="day-card-inner">
 
-                    <!-- =========================
-                        MẶT TRƯỚC
-                    ========================== -->
+
+                    <!-- =====================
+                         FRONT SIDE
+                    ====================== -->
 
                     <div class="day-card-face day-card-front">
+
 
                         <div class="day-card-top">
 
@@ -307,15 +454,15 @@ Thống kê | RayCrest
 
                             {% if day.total_records > 0 %}
 
-                                <span class="active-badge">
-                                    Có hoạt động
-                                </span>
+                            <span class="active-badge">
+                                Có hoạt động
+                            </span>
 
                             {% else %}
 
-                                <span class="empty-badge">
-                                    —
-                                </span>
+                            <span class="empty-badge">
+                                —
+                            </span>
 
                             {% endif %}
 
@@ -337,8 +484,10 @@ Thống kê | RayCrest
 
                         <div class="day-info">
 
+
                             <div>
-                                <span>📦 Combo</span>
+
+                                <span>Combo</span>
 
                                 <strong>
                                     {{
@@ -346,29 +495,35 @@ Thống kê | RayCrest
                                         + day.total_sub_combo
                                     }}
                                 </strong>
+
                             </div>
 
 
                             <div>
-                                <span>🧾 Bill</span>
+
+                                <span>Bill</span>
 
                                 <strong>
                                     {{ day.total_records }}
                                 </strong>
+
                             </div>
 
 
                             <div>
-                                <span>🥤 Nước</span>
+
+                                <span>Nước</span>
 
                                 <strong>
                                     {{ day.total_water_single }}
                                 </strong>
+
                             </div>
 
 
                             <div>
-                                <span>🥪 Bánh</span>
+
+                                <span>Bánh</span>
 
                                 <strong>
                                     {{
@@ -377,22 +532,33 @@ Thống kê | RayCrest
                                         + day.total_bread_600
                                     }}
                                 </strong>
+
                             </div>
 
                         </div>
 
 
                         {% if is_manager and cost_summary %}
+
                         <div class="rc-day-cost">
-                            <span>Giá vốn CB2</span>
-                            <strong>{{ money(day.total_cost) }}</strong>
+
+                            <span>
+                                Giá vốn CB2
+                            </span>
+
+                            <strong>
+                                {{ money(day.total_cost) }}
+                            </strong>
+
                         </div>
+
                         {% endif %}
+
 
                         {% if is_manager and day.total_records > 0 %}
 
                         <div class="flip-hint">
-                            Nhấn để xem nhân viên ↻
+                            Xem nhân viên ↗
                         </div>
 
                         {% endif %}
@@ -400,13 +566,14 @@ Thống kê | RayCrest
                     </div>
 
 
-                    <!-- =========================
-                        MẶT SAU — MANAGER
-                    ========================== -->
+                    <!-- =====================
+                         BACK SIDE - MANAGER
+                    ====================== -->
 
                     {% if is_manager and day.total_records > 0 %}
 
                     <div class="day-card-face day-card-back">
+
 
                         <div class="day-card-top">
 
@@ -436,11 +603,11 @@ Thống kê | RayCrest
                                     {{ loop.index }}
                                 </span>
 
-                                <span
-                                    class="staff-name"
-                                    title="{{ staff.name }}"
-                                >
+                                <span class="staff-name"
+                                      title="{{ staff.name }}">
+
                                     {{ staff.name }}
+
                                 </span>
 
                                 <strong>
@@ -457,8 +624,10 @@ Thống kê | RayCrest
                         {% if day.staff_extra_count > 0 %}
 
                         <div class="staff-extra">
+
                             +{{ day.staff_extra_count }}
                             nhân viên khác
+
                         </div>
 
                         {% endif %}
@@ -471,11 +640,14 @@ Thống kê | RayCrest
                             </span>
 
                             <strong>
+
                                 {{
                                     day.total_combos
                                     + day.total_sub_combo
                                 }}
+
                                 combo
+
                             </strong>
 
                         </div>
@@ -492,15 +664,51 @@ Thống kê | RayCrest
 
         </div>
 
-
-    
     </section>
 
     {% endif %}
 
 
-</div>
+    <!-- =====================================
+         COST SETTINGS DIALOG
+    ====================================== -->
 
+    {% if is_manager and cost_summary %}
+
+    <dialog id="rcCostDialog">
+
+        <h2>
+            Đơn giá nguyên liệu CB2
+        </h2>
+
+        <p>
+
+            Giá vốn chuẩn:
+
+            <strong>
+                {{ money(cost_summary.cb2_unit_cost) }}/CB2
+            </strong>
+
+        </p>
+
+        <p>
+            Đơn giá hiện được tính trong app.py.
+            Chức năng chỉnh giá chưa được triển khai.
+        </p>
+
+        <form method="dialog">
+
+            <button>
+                Đóng
+            </button>
+
+        </form>
+
+    </dialog>
+
+    {% endif %}
+
+</div>
 
 
 <!-- =========================================
@@ -509,24 +717,26 @@ Thống kê | RayCrest
 
 {% if selected_week %}
 
-<script
-    type="application/json"
-    id="statisticsChartData"
->
+<script type="application/json"
+        id="statisticsChartData">
+
 {
     "labels": {{ chart_labels | tojson }},
     "points": {{ chart_points | tojson }},
     "combos": {{ chart_combos | tojson }}
 }
+
 </script>
 
 {% endif %}
 
 
-<script
-    src="{{ url_for('static', filename='statistics.js') }}?v=1"
-    defer
-></script>
+<!-- =========================================
+     STATISTICS JAVASCRIPT
+========================================= -->
 
+<script src="{{ url_for('static', filename='statistics.js') }}?v=3"
+        defer>
+</script>
 
 {% endblock %}

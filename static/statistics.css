@@ -1,15 +1,55 @@
-/* =========================================================
-   RAYCREST - STATISTICS
-   Theme controlled by base.css
-========================================================= */
-
 
 /* =========================================================
-   PAGE
+   RAYCREST STATISTICS
+   PREMIUM MODERN DASHBOARD
 ========================================================= */
 
-.stats-page {
+.stats-page.rc-premium {
+    --surface: #102a36;
+    --surface-deep: #0b202c;
+    --surface-hover: #153542;
+
+    --text: #edf4f8;
+    --muted: #8da7b5;
+
+    --gold: #dfbd79;
+    --gold-light: #f3d9a3;
+    --green: #52d9b0;
+    --blue: #67b5f7;
+
+    --border: rgba(150, 184, 202, .13);
+    --chart-grid: rgba(150, 184, 202, .09);
+
+    --shadow: 0 5px 20px rgba(0, 0, 0, .12);
+
     width: 100%;
+    max-width: 1600px;
+    min-width: 0;
+
+    margin: 0 auto;
+    padding: 4px 0;
+
+    color: var(--text);
+
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.rc-premium *,
+.rc-premium *::before,
+.rc-premium *::after {
+    box-sizing: border-box;
+}
+
+.rc-premium h1,
+.rc-premium h2,
+.rc-premium p {
+    margin: 0;
+}
+
+.rc-premium button,
+.rc-premium select {
+    font-family: inherit;
 }
 
 
@@ -17,387 +57,313 @@
    HEADER
 ========================================================= */
 
-.stats-header {
+.rc-premium .stats-header {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
 
-    gap: 25px;
-
-    margin-bottom: 28px;
+    gap: 16px;
+    margin-bottom: 16px;
 }
 
+.rc-premium .eyebrow {
+    display: block;
 
-.stats-page .eyebrow,
-.stats-page .section-label {
-    color: var(--accent-light);
+    color: var(--gold);
 
-    font-size: 10px;
-    font-weight: 900;
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: 2px;
 
-    letter-spacing: 2.3px;
+    margin-bottom: 5px;
 }
 
+.rc-premium .stats-header h1 {
+    color: var(--text);
 
-.stats-header h1 {
-    margin: 8px 0 7px;
-
-    color: var(--text-main);
-
-    font-size: 32px;
-    font-weight: 800;
-
-    line-height: 1.15;
+    font-size: 27px;
+    font-weight: 750;
+    line-height: 1.2;
+    letter-spacing: -.8px;
 }
 
+.rc-premium .rc-subtitle {
+    margin-top: 5px;
 
-.stats-header p {
-    margin: 0;
+    color: var(--muted);
 
-    color: var(--text-secondary);
-
-    font-size: 12px;
-}
-
-
-.stats-header p strong {
-    color: var(--text-main);
+    font-size: 11px;
 }
 
 
 /* =========================================================
-   WEEK SELECT
+   HEADER CONTROLS
 ========================================================= */
 
-.week-select-box {
-    min-width: 210px;
-
-    padding: 12px 14px;
-
-    border:
-        1px solid var(--border);
-
-    border-radius: 14px;
-
-    background:
-        var(--surface-1);
-
-    box-shadow:
-        var(--shadow-small);
-
-    transition:
-        background .2s ease,
-        border-color .2s ease,
-        box-shadow .2s ease;
+.rc-premium .rc-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
-
-.week-select-box label {
-    display: block;
-
-    margin-bottom: 7px;
-
-    color: var(--text-muted);
-
-    font-size: 8px;
-    font-weight: 900;
-
-    letter-spacing: 1.3px;
+.rc-premium .rc-controls form {
+    margin: 0;
 }
 
+.rc-premium .rc-controls button,
+.rc-premium .rc-controls select {
+    min-height: 35px;
 
-.week-select-box select {
-    width: 100%;
+    padding: 8px 13px;
 
-    padding: 8px 9px;
-
-    outline: none;
-
-    color: var(--text-main);
-
-    border:
-        1px solid var(--input-border);
-
+    border: 1px solid var(--border);
     border-radius: 8px;
 
-    background:
-        var(--input-bg);
+    background: var(--surface);
+    color: var(--text);
 
     font-size: 11px;
-    font-weight: 800;
+    font-weight: 600;
 
     cursor: pointer;
 
     transition:
         background .2s ease,
-        color .2s ease,
-        border-color .2s ease,
-        box-shadow .2s ease;
+        border-color .2s ease;
 }
 
-
-.week-select-box select:hover {
-    border-color:
-        var(--border-strong);
+.rc-premium .rc-controls button {
+    color: var(--gold);
+    border-color: rgba(223, 189, 121, .25);
 }
 
-
-.week-select-box select:focus {
-    border-color:
-        var(--accent);
-
-    box-shadow:
-        0 0 0 3px
-        var(--accent-bg);
+.rc-premium .rc-controls button:hover,
+.rc-premium .rc-controls select:hover {
+    background: var(--surface-hover);
+    border-color: var(--gold);
 }
 
+.rc-premium .rc-controls select {
+    min-width: 110px;
+}
 
-.week-select-box select option {
-    color: var(--text-main);
-
-    background:
-        var(--surface-1);
+.rc-premium .rc-controls select option {
+    background: var(--surface);
+    color: var(--text);
 }
 
 
 /* =========================================================
-   SUMMARY GRID
+   KPI CARDS
 ========================================================= */
 
-.summary-grid {
+.rc-premium .rc-kpis {
     display: grid;
 
     grid-template-columns:
-        repeat(
-            auto-fit,
-            minmax(175px, 1fr)
-        );
+        repeat(4, minmax(0, 1fr));
 
-    gap: 13px;
-
-    margin-bottom: 20px;
+    gap: 12px;
+    margin-bottom: 14px;
 }
 
-
-/* =========================================================
-   SUMMARY CARD
-========================================================= */
-
-.summary-card {
-    min-height: 100px;
+.rc-premium .rc-metric {
+    position: relative;
 
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    justify-content: center;
 
-    gap: 14px;
+    min-width: 0;
+    min-height: 108px;
 
-    padding: 20px;
+    padding: 15px 16px;
 
-    border:
-        1px solid var(--border);
-
-    border-radius: 16px;
+    overflow: hidden;
 
     background:
-        var(--surface-1);
+        linear-gradient(
+            125deg,
+            var(--surface),
+            var(--surface-deep)
+        );
 
-    box-shadow:
-        var(--shadow-small);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+
+    box-shadow: var(--shadow);
 
     transition:
         transform .2s ease,
-        border-color .2s ease,
-        background .2s ease,
-        box-shadow .2s ease;
+        border-color .2s ease;
+}
+
+.rc-premium .rc-metric:hover {
+    transform: translateY(-2px);
+    border-color: rgba(103, 181, 247, .3);
+}
+
+.rc-premium .rc-metric > span:not(.rc-metric-icon) {
+    display: block;
+
+    max-width: calc(100% - 32px);
+
+    color: var(--muted);
+
+    font-size: 11px;
+    font-weight: 600;
+
+    margin-bottom: 8px;
+}
+
+.rc-premium .rc-metric > strong {
+    display: block;
+
+    color: var(--text);
+
+    font-size: clamp(19px, 1.7vw, 28px);
+    font-weight: 750;
+    line-height: 1.15;
+    letter-spacing: -.7px;
+
+    font-variant-numeric: tabular-nums;
+
+    overflow-wrap: anywhere;
+}
+
+.rc-premium .rc-metric > small {
+    display: block;
+
+    margin-top: 7px;
+
+    color: var(--muted);
+
+    font-size: 10px;
+    line-height: 1.4;
 }
 
 
-.summary-card:hover {
-    transform:
-        translateY(-2px);
+/* KPI ICONS */
 
-    border-color:
-        var(--border-strong);
+.rc-premium .rc-metric-icon {
+    position: absolute;
 
-    box-shadow:
-        var(--shadow-card);
-}
-
-
-/* =========================================================
-   SUMMARY ICON
-========================================================= */
-
-.summary-icon {
-    width: 45px;
-    height: 45px;
-
-    flex: 0 0 45px;
+    top: 12px;
+    right: 12px;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    border:
-        1px solid var(--border);
+    width: 31px;
+    height: 31px;
 
+    border-radius: 9px;
+
+    color: var(--blue);
+    background: rgba(103, 181, 247, .10);
+}
+
+.rc-premium .rc-metric-icon svg {
+    width: 17px;
+    height: 17px;
+}
+
+
+/* REVENUE CARD */
+
+.rc-premium .rc-manager .rc-kpis {
+    min-width: 0;
+}
+
+.rc-premium.rc-manager
+.rc-kpis > .rc-metric:nth-child(2)
+.rc-metric-icon {
+    color: var(--green);
+    background: rgba(82, 217, 176, .10);
+}
+
+
+/* COST CARD */
+
+.rc-premium.rc-manager
+.rc-kpis > .rc-metric:nth-child(3) {
+    border-color: rgba(223, 189, 121, .20);
+}
+
+.rc-premium.rc-manager
+.rc-kpis > .rc-metric:nth-child(3) > strong {
+    color: var(--gold-light);
+}
+
+.rc-premium.rc-manager
+.rc-kpis > .rc-metric:nth-child(3)
+.rc-metric-icon {
+    color: var(--gold);
+    background: rgba(223, 189, 121, .10);
+}
+
+
+/* PROFIT CARD */
+
+.rc-premium .rc-positive {
+    border-color: rgba(82, 217, 176, .20);
+}
+
+.rc-premium .rc-positive > strong {
+    color: var(--green);
+}
+
+.rc-premium .rc-positive .rc-metric-icon {
+    color: var(--green);
+    background: rgba(82, 217, 176, .10);
+}
+
+
+/* =========================================================
+   ANALYTICS GRID
+========================================================= */
+
+.rc-premium .rc-charts {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1.85fr)
+        minmax(0, 1fr);
+
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.rc-premium .analytics-card {
+    min-width: 0;
+
+    padding: 16px;
+
+    background: var(--surface);
+
+    border: 1px solid var(--border);
     border-radius: 13px;
 
-    color: var(--accent);
-
-    background:
-        linear-gradient(
-            135deg,
-            var(--accent-bg),
-            var(--purple-bg)
-        );
-
-    font-size: 20px;
+    box-shadow: var(--shadow);
 }
 
-
-.summary-card span {
-    display: block;
-
-    margin-bottom: 3px;
-
-    color: var(--text-muted);
-
-    font-size: 9px;
-    font-weight: 700;
-}
-
-
-.summary-card strong {
-    display: block;
-
-    color: var(--text-main);
-
-    font-size: 20px;
-    font-weight: 900;
-
-    line-height: 1.1;
-}
-
-
-.summary-card small {
-    display: block;
-
-    margin-top: 5px;
-
-    color: var(--text-soft);
-
-    font-size: 8px;
-}
-
-
-/* =========================================================
-   MANAGER MONEY
-========================================================= */
-
-.manager-money {
-    border-color:
-        color-mix(
-            in srgb,
-            var(--success) 18%,
-            var(--border)
-        );
-
-    background:
-        linear-gradient(
-            145deg,
-            var(--success-bg),
-            var(--surface-1)
-        );
-}
-
-
-.manager-money .summary-icon {
-    color: var(--success);
-
-    border-color:
-        color-mix(
-            in srgb,
-            var(--success) 20%,
-            var(--border)
-        );
-
-    background:
-        var(--success-bg);
-}
-
-
-.manager-money strong {
-    color: var(--success);
-}
-
-
-/* =========================================================
-   ANALYTICS / DAILY CARDS
-========================================================= */
-
-.analytics-card,
-.daily-section {
-    padding: 23px;
-
-    margin-bottom: 20px;
-
-    border:
-        1px solid var(--border);
-
-    border-radius: 19px;
-
-    background:
-        var(--surface-1);
-
-    box-shadow:
-        var(--shadow-card);
-
-    transition:
-        background .2s ease,
-        border-color .2s ease,
-        box-shadow .2s ease;
-}
-
-
-/* =========================================================
-   CARD HEADINGS
-========================================================= */
-
-.analytics-heading,
-.daily-heading {
+.rc-premium .analytics-heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
 
-    gap: 20px;
-
-    padding-bottom: 18px;
-    margin-bottom: 18px;
-
-    border-bottom:
-        1px solid var(--divider);
+    gap: 10px;
+    margin-bottom: 14px;
 }
 
+.rc-premium .analytics-card h2,
+.rc-premium .daily-heading h2 {
+    color: var(--text);
 
-.analytics-heading h2,
-.daily-heading h2 {
-    margin: 6px 0 4px;
-
-    color: var(--text-main);
-
-    font-size: 17px;
-    font-weight: 800;
-}
-
-
-.analytics-heading p,
-.daily-heading p {
-    margin: 0;
-
-    color: var(--text-muted);
-
-    font-size: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -.2px;
 }
 
 
@@ -405,1395 +371,617 @@
    CHART LEGEND
 ========================================================= */
 
-.chart-legend {
+.rc-premium .chart-legend {
     display: flex;
     align-items: center;
 
-    gap: 15px;
+    gap: 12px;
 }
 
-
-.chart-legend span {
-    display: flex;
+.rc-premium .chart-legend > span {
+    display: inline-flex;
     align-items: center;
 
-    gap: 6px;
+    gap: 5px;
 
-    color: var(--text-secondary);
-
-    font-size: 9px;
-    font-weight: 700;
+    color: var(--muted);
+    font-size: 10px;
 }
 
+.rc-premium .point-dot,
+.rc-premium .combo-dot {
+    display: inline-block;
 
-.chart-legend i {
     width: 8px;
     height: 8px;
 
-    display: block;
-
-    flex-shrink: 0;
-
-    border-radius: 50%;
+    border-radius: 3px;
 }
 
-
-.point-dot {
-    background:
-        var(--accent);
+.rc-premium .point-dot {
+    background: var(--gold);
 }
 
-
-.combo-dot {
-    background:
-        var(--accent-2);
+.rc-premium .combo-dot {
+    background: var(--green);
 }
 
 
 /* =========================================================
-   CHART
+   WEEKLY CHART
 ========================================================= */
 
-.chart-wrapper {
+.rc-premium .chart-wrapper {
     position: relative;
 
     width: 100%;
-    height: 330px;
+    height: 175px;
 
-    padding-top: 5px;
-}
-
-
-/* =========================================================
-   DAILY GRID
-========================================================= */
-
-.days-grid {
-    display: grid;
-
-    grid-template-columns:
-        repeat(
-            7,
-            minmax(120px, 1fr)
-        );
-
-    gap: 10px;
-}
-
-
-/* =========================================================
-   DAY CARD
-========================================================= */
-
-.day-card {
     min-width: 0;
-
-    padding: 14px;
-
-    border:
-        1px solid var(--border);
-
-    border-radius: 13px;
-
-    background:
-        var(--surface-2);
-
-    transition:
-        transform .2s ease,
-        border-color .2s ease,
-        background .2s ease,
-        box-shadow .2s ease;
 }
 
-
-.day-card:hover {
-    transform:
-        translateY(-2px);
-
-    border-color:
-        var(--border-strong);
-}
-
-
-.day-card.has-data {
-    border-color:
-        var(--border-strong);
-
-    background:
-        linear-gradient(
-            145deg,
-            var(--accent-bg),
-            var(--purple-bg)
-        );
-
-    box-shadow:
-        inset 0 1px 0
-        color-mix(
-            in srgb,
-            var(--accent) 8%,
-            transparent
-        );
-}
-
-
-/* =========================================================
-   DAY CARD TOP
-========================================================= */
-
-.day-card-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    gap: 5px;
-
-    margin-bottom: 14px;
-}
-
-
-.day-card-top > strong {
-    color: var(--text-main);
-
-    font-size: 12px;
-    font-weight: 800;
-}
-
-
-/* =========================================================
-   DAY BADGES
-========================================================= */
-
-.active-badge {
-    padding: 4px 6px;
-
-    border:
-        1px solid var(--border);
-
-    border-radius: 20px;
-
-    color: var(--accent);
-
-    background:
-        var(--accent-bg);
-
-    font-size: 7px;
-    font-weight: 800;
-}
-
-
-.empty-badge {
-    color: var(--text-soft);
-
-    font-size: 8px;
-}
-
-
-/* =========================================================
-   DAY SCORE
-========================================================= */
-
-.day-score {
-    padding-bottom: 12px;
-    margin-bottom: 12px;
-
-    border-bottom:
-        1px solid var(--divider);
-}
-
-
-.day-score span {
+.rc-premium .chart-wrapper canvas {
     display: block;
 
-    margin-bottom: 2px;
-
-    color: var(--text-muted);
-
-    font-size: 8px;
-}
-
-
-.day-score strong {
-    color: var(--accent);
-
-    font-size: 22px;
-    font-weight: 900;
+    max-width: 100%;
+    max-height: 100%;
 }
 
 
 /* =========================================================
-   DAY DETAILS
+   FINANCIAL BREAKDOWN
 ========================================================= */
 
-.day-info {
-    display: grid;
-
-    gap: 7px;
-}
-
-
-.day-info > div {
-    display: flex;
-    justify-content: space-between;
-
-    gap: 5px;
-}
-
-
-.day-info span {
-    color: var(--text-muted);
-
-    font-size: 8px;
-}
-
-
-.day-info strong {
-    color: var(--text-main);
-
-    font-size: 9px;
-    font-weight: 800;
-}
-
-
-/* =========================================================
-   EMPTY STATE
-========================================================= */
-
-.empty-state {
-    min-height: 260px;
-
+.rc-premium .rc-breakdown {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-
-    padding: 25px;
-
-    text-align: center;
-
-    border:
-        1px dashed var(--border);
-
-    border-radius: 14px;
-
-    background:
-        var(--surface-2);
 }
 
-
-.empty-state div {
-    margin-bottom: 8px;
-
-    font-size: 35px;
+.rc-premium .rc-breakdown > h2 {
+    margin-bottom: 15px;
 }
 
-
-.empty-state strong {
-    color: var(--text-main);
-
-    font-size: 13px;
-    font-weight: 800;
-}
-
-
-.empty-state span {
-    margin-top: 5px;
-
-    color: var(--text-muted);
-
-    font-size: 9px;
-}
-
-
-/* =========================================================
-   LIGHT MODE POLISH
-   Colors are still controlled by base.css.
-========================================================= */
-
-html[data-theme="light"] .summary-card {
-    box-shadow:
-        0 9px 24px
-        rgba(28, 71, 87, .055);
-}
-
-
-html[data-theme="light"] .summary-card:hover {
-    box-shadow:
-        0 13px 30px
-        rgba(28, 71, 87, .09);
-}
-
-
-html[data-theme="light"] .analytics-card,
-html[data-theme="light"] .daily-section {
-    box-shadow:
-        0 14px 35px
-        rgba(28, 71, 87, .07);
-}
-
-
-html[data-theme="light"] .manager-money {
-    box-shadow:
-        0 10px 26px
-        rgba(24, 110, 80, .065);
-}
-
-
-/* =========================================================
-   RESPONSIVE - MEDIUM
-========================================================= */
-
-@media (max-width: 1150px) {
-
-    .days-grid {
-        grid-template-columns:
-            repeat(
-                4,
-                minmax(140px, 1fr)
-            );
-    }
-
-}
-
-
-/* =========================================================
-   RESPONSIVE - TABLET
-========================================================= */
-
-@media (max-width: 800px) {
-
-    .stats-header {
-        align-items: stretch;
-        flex-direction: column;
-    }
-
-
-    .week-select-box {
-        width: 100%;
-    }
-
-
-    .days-grid {
-        grid-template-columns:
-            repeat(
-                2,
-                minmax(130px, 1fr)
-            );
-    }
-
-
-    .analytics-heading {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-
-    .chart-wrapper {
-        height: 280px;
-    }
-
-}
-
-
-/* =========================================================
-   RESPONSIVE - MOBILE
-========================================================= */
-
-@media (max-width: 480px) {
-
-    .summary-grid {
-        grid-template-columns:
-            repeat(
-                2,
-                minmax(0, 1fr)
-            );
-    }
-
-
-    .summary-card {
-        min-height: 85px;
-
-        padding: 13px;
-    }
-
-
-    .summary-icon {
-        width: 38px;
-        height: 38px;
-
-        flex-basis: 38px;
-    }
-
-
-    .summary-card strong {
-        font-size: 18px;
-    }
-
-
-    .analytics-card,
-    .daily-section {
-        padding: 18px;
-
-        border-radius: 17px;
-    }
-
-
-    .days-grid {
-        grid-template-columns: 1fr;
-    }
-
-
-    .stats-header h1 {
-        font-size: 26px;
-    }
-
-
-    .chart-wrapper {
-        height: 250px;
-    }
-
-
-    .chart-legend {
-        flex-wrap: wrap;
-    }
-}
-
-
-/* =========================================================
-   DAILY FLIP CARD
-========================================================= */
-
-.day-card.is-flippable {
-    position: relative;
-
-    padding: 0;
-
-    height: 230px;
-    min-height: 230px;
-
-    background: transparent;
-    border: none;
-
-    perspective: 1200px;
-
-    cursor: pointer;
-}
-
-
-/* Hover */
-
-.day-card.is-flippable:hover {
-    transform: translateY(-2px);
-}
-
-
-/* =========================================================
-   INNER
-========================================================= */
-
-.day-card.is-flippable .day-card-inner {
-    position: relative;
-
-    width: 100%;
-    height: 100%;
-
-    transform-style: preserve-3d;
-    -webkit-transform-style: preserve-3d;
-
-    transition:
-        transform .55s
-        cubic-bezier(.4, .2, .2, 1);
-}
-
-
-/* Khi click */
-
-.day-card.is-flippable.flipped .day-card-inner {
-    transform: rotateY(180deg);
-}
-
-
-/* =========================================================
-   FRONT + BACK
-========================================================= */
-
-.day-card.is-flippable .day-card-face {
-    position: absolute;
-
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-
-    width: 100%;
-    height: 100%;
-
-    box-sizing: border-box;
-
-    padding: 14px;
-
-    border:
-        1px solid
-        var(--border-strong);
-
-    border-radius: 13px;
-
-    overflow: hidden;
-
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-}
-
-
-/* =========================================================
-   FRONT
-========================================================= */
-
-.day-card.is-flippable .day-card-front {
-    z-index: 2;
-
-    transform: rotateY(0deg);
-
-    background:
-        linear-gradient(
-            145deg,
-            var(--accent-bg),
-            var(--purple-bg)
-        );
-}
-
-
-/* =========================================================
-   BACK
-========================================================= */
-
-.day-card.is-flippable .day-card-back {
-    z-index: 1;
-
-    transform: rotateY(180deg);
-
-    background:
-        linear-gradient(
-            145deg,
-            var(--surface-2),
-            var(--surface-1)
-        );
-}
-
-
-/* Sau khi flip */
-
-.day-card.is-flippable.flipped .day-card-front {
-    z-index: 1;
-}
-
-.day-card.is-flippable.flipped .day-card-back {
-    z-index: 2;
-}
-
-
-/* =========================================================
-   FRONT HINT
-========================================================= */
-
-.flip-hint {
-    position: absolute;
-
-    left: 14px;
-    right: 14px;
-    bottom: 9px;
-
-    margin: 0;
-
-    color:
-        var(--text-soft);
-
-    font-size: 9px;
-    font-weight: 700;
-
-    text-align: center;
-
-    opacity: .8;
-}
-
-
-/* =========================================================
-   BACK HEADER
-========================================================= */
-
-.flip-back-icon {
-    color:
-        var(--accent);
-
-    font-size: 13px;
-    font-weight: 900;
-}
-
-
-.staff-breakdown-title {
-    margin:
-        2px 0 10px;
-
-    color:
-        var(--text-muted);
-
-    font-size: 9px;
-    font-weight: 900;
-
-    letter-spacing: .8px;
-}
-
-
-/* =========================================================
-   STAFF LIST
-========================================================= */
-
-.staff-breakdown-list {
-    display: grid;
-
-    gap: 6px;
-}
-
-
-.staff-breakdown-row {
+.rc-premium .rc-ring-row {
     display: grid;
 
     grid-template-columns:
-        17px
-        minmax(0, 1fr)
-        auto;
+        minmax(110px, 145px)
+        minmax(0, 1fr);
 
     align-items: center;
 
-    gap: 6px;
-
-    min-width: 0;
+    gap: 16px;
+    margin-bottom: 12px;
 }
 
 
-/* Ranking number */
+/* DONUT CHART */
 
-.staff-rank {
-    color:
-        var(--text-soft);
-
-    font-size: 10px;
-    font-weight: 800;
-
-    text-align: center;
-}
-
-
-/* Staff name */
-
-.staff-name {
-    min-width: 0;
-
-    overflow: hidden;
-
-    color:
-        var(--text-secondary);
-
-    font-size: 10px;
-    font-weight: 700;
-
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
-
-
-/* Combo */
-
-.staff-breakdown-row strong {
-    color:
-        var(--accent);
-
-    font-size: 11px;
-    font-weight: 900;
-
-    white-space: nowrap;
-}
-
-
-/* =========================================================
-   EXTRA STAFF
-========================================================= */
-
-.staff-extra {
-    margin-top: 8px;
-
-    color:
-        var(--text-soft);
-
-    font-size: 9px;
-    font-weight: 700;
-
-    text-align: center;
-}
-
-
-/* =========================================================
-   TOTAL
-========================================================= */
-
-.staff-total {
-    position: absolute;
-
-    left: 14px;
-    right: 14px;
-    bottom: 11px;
-
-    display: flex;
-
-    align-items: center;
-    justify-content: space-between;
-
-    gap: 8px;
-
-    padding-top: 8px;
-
-    border-top:
-        1px solid
-        var(--divider);
-}
-
-
-.staff-total span {
-    color:
-        var(--text-muted);
-
-    font-size: 10px;
-    font-weight: 700;
-}
-
-
-.staff-total strong {
-    color:
-        var(--text-main);
-
-    font-size: 10px;
-    font-weight: 900;
-
-    white-space: nowrap;
-}
-
-
-/* =========================================================
-   RESPONSIVE
-========================================================= */
-
-@media (max-width: 1150px) {
-
-    .day-card.is-flippable {
-        height: 225px;
-        min-height: 225px;
-    }
-
-}
-
-
-@media (max-width: 800px) {
-
-    .day-card.is-flippable {
-        height: 225px;
-        min-height: 225px;
-    }
-
-}
-
-
-@media (max-width: 480px) {
-
-    .day-card.is-flippable {
-        height: 230px;
-        min-height: 230px;
-    }
-
-}
-
-
-/* =========================================================
-   DAILY CARD - TĂNG CỠ CHỮ MẶT TRƯỚC
-========================================================= */
-
-.day-card-top strong {
-    font-size: 12px;
-}
-
-.active-badge {
-    font-size: 8px;
-}
-
-.day-score span {
-    font-size: 9px;
-}
-
-.day-score strong {
-    font-size: 25px;
-}
-
-.day-info span {
-    font-size: 9px;
-}
-
-.day-info strong {
-    font-size: 10px;
-}
-
-.flip-hint {
-    font-size: 9px;
-}
-
-
-/* =========================================================
-   RAYCREST STATISTICS
-   PREMIUM OCEAN & GOLD
-========================================================= */
-
-.stats-page.rc-premium {
-    --rc-gold: #d9b66f;
-    --rc-gold-light: #f3d99e;
-    --rc-ocean: #071e29;
-    --rc-surface: #0c2a36;
-    --rc-surface-light: #123642;
-    --rc-border: rgba(217, 182, 111, .20);
-    --rc-text: #edf5f7;
-    --rc-muted: #91adb7;
-    --rc-green: #50d9ae;
-
-    color: var(--rc-text);
-}
-
-/* =========================================================
-   HEADER
-========================================================= */
-
-.rc-premium .stats-header {
+.rc-premium .rc-ring {
     position: relative;
-    padding: 25px;
-    margin-bottom: 22px;
 
-    border: 1px solid var(--rc-border);
-    border-radius: 20px;
+    display: grid;
+    place-items: center;
+
+    width: 100%;
+    max-width: 145px;
+
+    aspect-ratio: 1;
+
+    border-radius: 50%;
 
     background:
-        radial-gradient(
-            ellipse at top right,
-            rgba(217, 182, 111, .09),
-            transparent 55%
-        ),
-        linear-gradient(
-            135deg,
-            #071e29,
-            #103642
+        conic-gradient(
+            var(--gold) 0%,
+            var(--gold) var(--share),
+            var(--green) var(--share),
+            var(--green) 100%
         );
 }
 
-.rc-premium .stats-header h1 {
-    color: var(--rc-gold-light);
+.rc-premium .rc-ring::before {
+    content: "";
 
-    font-family: Georgia, serif;
-    font-size: 32px;
-    font-weight: 600;
+    position: absolute;
+    inset: 12px;
 
-    letter-spacing: -.5px;
+    border-radius: 50%;
+    background: var(--surface);
 }
 
-.rc-premium .stats-header p {
-    color: var(--rc-muted);
-    font-size: 12px;
+.rc-premium .rc-ring-empty {
+    background: var(--border);
 }
 
-.rc-premium .stats-header p strong {
-    color: var(--rc-gold-light);
+.rc-premium .rc-ring > div {
+    position: relative;
+    z-index: 1;
+
+    width: 80%;
+
+    text-align: center;
 }
 
-.rc-premium .eyebrow,
-.rc-premium .section-label {
-    color: var(--rc-gold);
+.rc-premium .rc-ring strong {
+    display: block;
+
+    color: var(--text);
+
+    font-size: clamp(11px, 1vw, 16px);
+    font-weight: 750;
+
+    letter-spacing: -.4px;
+
+    overflow-wrap: anywhere;
+}
+
+.rc-premium .rc-ring small {
+    display: block;
+
+    margin-top: 5px;
+
+    color: var(--muted);
+
+    font-size: 9px;
+    line-height: 1.3;
+}
+
+
+/* DONUT LABELS */
+
+.rc-premium .rc-ring-labels {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+}
+
+.rc-premium .rc-ring-labels > span {
+    position: relative;
+
+    padding-left: 13px;
+
+    color: var(--muted);
 
     font-size: 10px;
-    font-weight: 800;
-
-    letter-spacing: 2px;
+    font-weight: 500;
 }
 
-/* =========================================================
-   WEEK SELECTOR
-========================================================= */
+.rc-premium .rc-ring-labels > span::before {
+    content: "";
 
-.rc-premium .week-select-box {
-    background: rgba(4, 21, 30, .65);
+    position: absolute;
 
-    border: 1px solid var(--rc-border);
-    border-radius: 12px;
+    left: 0;
+    top: 3px;
 
-    box-shadow: none;
+    width: 7px;
+    height: 7px;
+
+    border-radius: 2px;
+
+    background: var(--gold);
 }
 
-.rc-premium .week-select-box label {
-    color: var(--rc-gold);
+.rc-premium .rc-ring-labels > span:nth-of-type(2)::before {
+    background: var(--green);
+}
+
+.rc-premium .rc-ring-labels > strong {
+    display: block;
+
+    margin-top: 4px;
+    margin-bottom: 13px;
+    padding-left: 13px;
+
+    color: var(--gold-light);
+
+    font-size: clamp(14px, 1.2vw, 20px);
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+
+    overflow-wrap: anywhere;
+}
+
+.rc-premium .rc-ring-labels > strong:last-child {
+    color: var(--green);
+    margin-bottom: 0;
+}
+
+.rc-premium .rc-breakdown > small {
+    color: var(--muted);
+
     font-size: 9px;
+    line-height: 1.4;
 }
 
-.rc-premium .week-select-box select {
-    padding: 10px;
 
-    background: #102e3a;
-    color: var(--rc-text);
+/* MINI STATISTICS */
 
-    border: 1px solid var(--rc-border);
-    border-radius: 8px;
-
-    font-size: 12px;
-}
-
-.rc-premium .week-select-box select option {
-    background: #102e3a;
-    color: var(--rc-text);
-}
-
-.rc-premium .week-select-box select:focus {
-    border-color: var(--rc-gold);
-
-    box-shadow:
-        0 0 0 3px rgba(217, 182, 111, .10);
-}
-
-/* =========================================================
-   MAIN OVERVIEW
-========================================================= */
-
-.rc-premium .rc-overview {
+.rc-premium .rc-mini {
     display: grid;
 
     grid-template-columns:
         repeat(2, minmax(0, 1fr));
 
-    gap: 16px;
-    margin-bottom: 18px;
+    gap: 10px;
+
+    margin-top: auto;
+    padding-top: 12px;
 }
 
-.rc-premium .rc-overview:empty {
-    display: none;
+.rc-premium .rc-mini > span {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+
+    padding: 8px 10px;
+
+    border: 1px solid var(--border);
+    border-radius: 7px;
+
+    background: var(--surface-deep);
+
+    color: var(--muted);
+
+    font-size: 10px;
 }
 
-.rc-premium .rc-hero,
-.rc-premium .rc-finance {
-    position: relative;
-
-    min-width: 0;
-    min-height: 185px;
-
-    padding: 24px;
-    margin: 0;
-
-    overflow: hidden;
-
-    border: 1px solid var(--rc-border);
-    border-radius: 18px;
-
-    background:
-        radial-gradient(
-            ellipse at bottom right,
-            rgba(217, 182, 111, .08),
-            transparent 65%
-        ),
-        linear-gradient(
-            145deg,
-            #0b2935,
-            #071e29
-        );
-
-    box-shadow:
-        0 12px 30px rgba(0, 0, 0, .14);
-}
-
-.rc-premium .rc-hero h2,
-.rc-premium .rc-finance h2 {
-    margin: 12px 0;
-
-    color: var(--rc-text);
-
-    font-size: 15px;
-    font-weight: 600;
-}
-
-.rc-premium .rc-hero-amount {
-    margin: 10px 0;
-
-    color: var(--rc-gold-light);
-
-    font-size: clamp(25px, 3vw, 40px);
+.rc-premium .rc-mini b {
+    color: var(--text);
+    font-size: 13px;
     font-weight: 700;
-
-    font-variant-numeric: tabular-nums;
-
-    letter-spacing: -1px;
-
-    overflow-wrap: anywhere;
 }
 
-.rc-premium .rc-finance .rc-hero-amount {
-    color: var(--rc-green);
-}
-
-.rc-premium .rc-hero p,
-.rc-premium .rc-finance p {
-    margin: 8px 0;
-
-    color: var(--rc-muted);
-
-    font-size: 12px;
-}
-
-.rc-premium .rc-hero small,
-.rc-premium .rc-finance small {
-    color: var(--rc-muted);
-
-    font-size: 10px;
-    line-height: 1.5;
-}
-
-/* =========================================================
-   COST DISTRIBUTION BAR
-========================================================= */
-
-.rc-premium .rc-cost-bar {
-    width: 100%;
-    height: 8px;
-
-    margin: 18px 0 10px;
-
-    overflow: hidden;
-
-    background: var(--rc-green);
-
-    border-radius: 20px;
-}
-
-.rc-premium .rc-cost-fill {
-    max-width: 100%;
-    min-width: 0;
-
-    height: 100%;
-
-    border-radius: 20px;
-
-    background:
-        linear-gradient(
-            90deg,
-            #b58a43,
-            #efd394
-        ) !important;
-
-    transition: width .5s ease;
-}
-
-/* =========================================================
-   SUMMARY METRICS
-========================================================= */
-
-.rc-premium .summary-grid {
-    grid-template-columns:
-        repeat(4, minmax(0, 1fr));
-
-    gap: 12px;
-    margin-bottom: 18px;
-}
-
-.rc-premium.rc-staff .summary-grid {
-    grid-template-columns:
-        repeat(3, minmax(0, 1fr));
-}
-
-.rc-premium .rc-metric {
-    position: relative;
-
-    min-width: 0;
-    min-height: 110px;
-
-    padding: 20px;
-
-    border: 1px solid var(--rc-border);
-    border-radius: 15px;
-
-    background:
-        linear-gradient(
-            145deg,
-            #102f3b,
-            #0a2530
-        );
-
-    box-shadow: none;
-}
-
-.rc-premium .rc-metric::before {
-    content: "";
-
-    position: absolute;
-
-    top: 15px;
-    right: 15px;
-
-    width: 6px;
-    height: 6px;
-
-    background: var(--rc-gold);
-    border-radius: 50%;
-
-    box-shadow:
-        0 0 12px rgba(217, 182, 111, .35);
-}
-
-.rc-premium .rc-metric:hover {
-    transform: translateY(-3px);
-    border-color: rgba(217, 182, 111, .45);
-}
-
-.rc-premium .rc-metric span {
-    color: var(--rc-muted);
-
-    font-size: 11px;
-    font-weight: 600;
-}
-
-.rc-premium .rc-metric strong {
-    margin: 8px 0;
-
-    color: var(--rc-text);
-
-    font-size: clamp(19px, 2vw, 27px);
-    font-weight: 750;
-
-    font-variant-numeric: tabular-nums;
-
-    overflow-wrap: anywhere;
-}
-
-.rc-premium .rc-metric small {
-    color: var(--rc-muted);
-    font-size: 10px;
-}
 
 /* =========================================================
    SETTLEMENT DETAILS
 ========================================================= */
 
 .rc-premium .rc-settlement {
-    padding: 16px 20px;
+    margin-bottom: 14px;
 
-    border: 1px solid var(--rc-border);
-    border-radius: 14px;
+    background: var(--surface);
 
-    background: #0b2732;
+    border: 1px solid var(--border);
+    border-radius: 10px;
 }
 
 .rc-premium .rc-settlement summary {
-    color: var(--rc-gold-light);
+    position: relative;
 
-    font-size: 12px;
-    font-weight: 700;
+    padding: 11px 15px;
 
+    color: var(--muted);
+
+    font-size: 11px;
+    font-weight: 600;
+
+    list-style: none;
     cursor: pointer;
 }
 
-.rc-premium .rc-settlement[open] summary {
-    margin-bottom: 18px;
+.rc-premium .rc-settlement summary::-webkit-details-marker {
+    display: none;
 }
 
-.rc-premium .rc-settlement .summary-grid {
+.rc-premium .rc-settlement summary::after {
+    content: "";
+
+    position: absolute;
+
+    right: 17px;
+    top: 14px;
+
+    width: 7px;
+    height: 7px;
+
+    border-right: 1.5px solid var(--muted);
+    border-bottom: 1.5px solid var(--muted);
+
+    transform: rotate(-45deg);
+
+    transition: transform .2s ease;
+}
+
+.rc-premium .rc-settlement[open] summary::after {
+    transform: rotate(45deg);
+}
+
+.rc-premium .rc-settlement summary:hover {
+    color: var(--text);
+}
+
+.rc-premium .rc-settlement-grid {
+    display: grid;
+
     grid-template-columns:
         repeat(5, minmax(0, 1fr));
 
-    margin-bottom: 0;
+    gap: 8px;
+
+    padding: 0 12px 12px;
 }
 
-.rc-premium .rc-settlement .rc-metric {
-    min-height: 90px;
-    padding: 14px;
+.rc-premium .rc-settlement-grid .rc-metric {
+    min-height: 72px;
+    padding: 12px;
+
+    box-shadow: none;
 }
 
-.rc-premium .rc-settlement .rc-metric strong {
-    font-size: 19px;
+.rc-premium .rc-settlement-grid .rc-metric-icon {
+    display: none;
 }
+
+.rc-premium .rc-settlement-grid .rc-metric > span {
+    max-width: 100%;
+}
+
+.rc-premium .rc-settlement-grid .rc-metric > strong {
+    font-size: 17px;
+}
+
 
 /* =========================================================
-   ANALYTICS PANEL
+   DAILY BREAKDOWN
 ========================================================= */
 
-.rc-premium .analytics-card,
 .rc-premium .daily-section {
-    border-color: var(--rc-border);
-
-    background:
-        linear-gradient(
-            145deg,
-            #0c2935,
-            #081f2a
-        );
-
-    box-shadow:
-        0 12px 30px rgba(0, 0, 0, .12);
+    min-width: 0;
 }
 
-.rc-premium .analytics-heading,
 .rc-premium .daily-heading {
-    border-bottom:
-        1px solid var(--rc-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 11px;
 }
 
-.rc-premium .analytics-heading h2,
-.rc-premium .daily-heading h2 {
-    color: var(--rc-gold-light);
+.rc-premium .section-label {
+    display: block;
 
-    font-family: Georgia, serif;
-    font-size: 20px;
-    font-weight: 600;
+    margin-bottom: 4px;
+
+    color: var(--gold);
+
+    font-size: 8px;
+    font-weight: 750;
+    letter-spacing: 1.5px;
 }
 
-.rc-premium .analytics-heading p,
-.rc-premium .daily-heading p {
-    color: var(--rc-muted);
-    font-size: 11px;
+.rc-premium .days-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(7, minmax(0, 1fr));
+
+    gap: 9px;
 }
 
-.rc-premium .chart-legend span {
-    color: var(--rc-muted);
-    font-size: 11px;
-}
-
-.rc-premium .point-dot {
-    background: #45e0ff;
-}
-
-.rc-premium .combo-dot {
-    background: #a884ff;
-}
-
-.rc-premium .chart-wrapper {
-    height: 300px;
-}
 
 /* =========================================================
    DAILY CARDS
 ========================================================= */
 
-.rc-premium .days-grid {
-    grid-template-columns:
-        repeat(7, minmax(0, 1fr));
-
-    gap: 10px;
-}
-
 .rc-premium .day-card {
+    position: relative;
+
     min-width: 0;
+    min-height: 195px;
 
-    border: 1px solid var(--rc-border);
-    border-radius: 14px;
-
-    background: #0b2632;
-}
-
-.rc-premium .day-card.has-data {
-    background:
-        linear-gradient(
-            145deg,
-            #133743,
-            #0b2632
-        );
+    perspective: 1000px;
 }
 
 .rc-premium .day-card.is-flippable {
-    height: 285px;
-    min-height: 285px;
-
-    border: none;
-    background: transparent;
+    cursor: pointer;
 }
 
-.rc-premium .day-card.is-flippable .day-card-face {
-    padding: 13px;
+.rc-premium .day-card-inner {
+    display: grid;
 
-    border: 1px solid var(--rc-border);
-    border-radius: 14px;
+    width: 100%;
+    height: 100%;
+
+    transform-style: preserve-3d;
+
+    transition:
+        transform .45s cubic-bezier(.2, .7, .2, 1);
 }
 
-.rc-premium .day-card.is-flippable .day-card-front {
+.rc-premium .day-card.flipped .day-card-inner {
+    transform: rotateY(180deg);
+}
+
+.rc-premium .day-card-face {
+    grid-area: 1 / 1;
+
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    padding: 12px;
+
+    border: 1px solid var(--border);
+    border-radius: 11px;
+
+    background: var(--surface);
+
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+
+    transition: border-color .2s ease;
+}
+
+.rc-premium .day-card-front {
+    transform: rotateY(0deg);
+}
+
+.rc-premium .day-card-back {
+    transform: rotateY(180deg);
+
+    background: var(--surface-deep);
+}
+
+.rc-premium .day-card.has-data .day-card-front {
     background:
         linear-gradient(
             145deg,
-            #133743,
-            #0b2632
+            var(--surface-hover),
+            var(--surface)
         );
 }
 
-.rc-premium .day-card.is-flippable .day-card-back {
+.rc-premium .day-card.is-flippable:hover .day-card-face {
+    border-color: rgba(103, 181, 247, .35);
+}
+
+
+/* HIGHEST PERFORMING DAY */
+
+.rc-premium .day-card.rc-peak .day-card-front {
+    border-color: rgba(223, 189, 121, .65);
+
     background:
         linear-gradient(
             145deg,
-            #102f3b,
-            #081f2a
-        );
+            rgba(223, 189, 121, .08),
+            transparent 65%
+        ),
+        var(--surface);
 }
+
+.rc-premium .day-card.rc-peak .day-score > strong {
+    color: var(--gold-light);
+}
+
+
+/* =========================================================
+   DAILY CARD HEADER
+========================================================= */
 
 .rc-premium .day-card-top {
-    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
     flex-wrap: wrap;
+
+    gap: 4px;
+    margin-bottom: 9px;
 }
 
-.rc-premium .day-card-top strong {
-    color: var(--rc-gold-light);
+.rc-premium .day-card-top > strong {
+    color: var(--text);
 
     font-size: 12px;
     font-weight: 700;
 }
 
 .rc-premium .active-badge {
-    color: var(--rc-green);
+    display: inline-flex;
+    align-items: center;
 
-    border-color: rgba(80, 217, 174, .15);
-    background: rgba(80, 217, 174, .08);
+    gap: 4px;
+
+    color: var(--green);
 
     font-size: 8px;
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+.rc-premium .active-badge::before {
+    content: "";
+
+    width: 5px;
+    height: 5px;
+
+    border-radius: 50%;
+    background: var(--green);
 }
 
 .rc-premium .empty-badge {
-    color: var(--rc-muted);
-}
-
-.rc-premium .day-score {
-    margin-bottom: 12px;
-    padding-bottom: 10px;
-
-    border-color: var(--rc-border);
-}
-
-.rc-premium .day-score span {
-    color: var(--rc-muted);
+    color: var(--muted);
     font-size: 10px;
 }
 
-.rc-premium .day-score strong {
-    color: var(--rc-gold-light);
-    font-size: 26px;
+
+/* =========================================================
+   DAILY SCORE
+========================================================= */
+
+.rc-premium .day-score {
+    display: flex;
+    flex-direction: column;
+
+    gap: 3px;
+
+    margin-bottom: 9px;
+    padding-bottom: 9px;
+
+    border-bottom: 1px solid var(--border);
 }
 
+.rc-premium .day-score > span {
+    color: var(--muted);
+    font-size: 9px;
+}
+
+.rc-premium .day-score > strong {
+    color: var(--text);
+
+    font-size: 24px;
+    font-weight: 750;
+    line-height: 1;
+
+    letter-spacing: -.8px;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* =========================================================
+   DAILY INFORMATION
+========================================================= */
+
 .rc-premium .day-info {
-    gap: 8px;
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+}
+
+.rc-premium .day-info > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 6px;
 }
 
 .rc-premium .day-info span {
-    color: var(--rc-muted);
+    color: var(--muted);
     font-size: 10px;
 }
 
 .rc-premium .day-info strong {
-    color: var(--rc-text);
+    color: var(--text);
+
     font-size: 11px;
+    font-weight: 650;
+
+    font-variant-numeric: tabular-nums;
 }
 
+
 /* =========================================================
-   DAILY COST - MANAGER ONLY
+   DAILY COST
 ========================================================= */
 
 .rc-premium .rc-day-cost {
@@ -1802,22 +990,21 @@ html[data-theme="light"] .manager-money {
 
     gap: 4px;
 
-    margin-top: 12px;
-    padding-top: 10px;
+    margin-top: 9px;
+    padding-top: 8px;
 
-    border-top:
-        1px solid var(--rc-border);
+    border-top: 1px solid var(--border);
 }
 
-.rc-premium .rc-day-cost span {
-    color: var(--rc-muted);
+.rc-premium .rc-day-cost > span {
+    color: var(--muted);
     font-size: 9px;
 }
 
-.rc-premium .rc-day-cost strong {
-    color: var(--rc-gold-light);
+.rc-premium .rc-day-cost > strong {
+    color: var(--gold-light);
 
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
 
     font-variant-numeric: tabular-nums;
@@ -1825,197 +1012,490 @@ html[data-theme="light"] .manager-money {
     overflow-wrap: anywhere;
 }
 
+
+/* =========================================================
+   FLIP CARD HINT
+========================================================= */
+
+.rc-premium .flip-hint {
+    margin-top: auto;
+    padding-top: 8px;
+
+    color: var(--muted);
+
+    font-size: 8px;
+    text-align: center;
+}
+
+.rc-premium .flip-back-icon {
+    color: var(--gold);
+    font-size: 15px;
+}
+
+
 /* =========================================================
    STAFF BREAKDOWN
 ========================================================= */
 
-.rc-premium .flip-hint {
-    color: var(--rc-muted);
-    font-size: 9px;
-}
-
-.rc-premium .flip-back-icon {
-    color: var(--rc-gold);
-}
-
 .rc-premium .staff-breakdown-title {
-    color: var(--rc-gold);
+    margin: 5px 0 10px;
 
-    font-size: 9px;
-    letter-spacing: .8px;
+    color: var(--gold);
+
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .5px;
 }
 
 .rc-premium .staff-breakdown-list {
-    gap: 9px;
+    display: flex;
+    flex-direction: column;
 
-    max-height: 165px;
+    gap: 8px;
+
+    max-height: 110px;
     overflow-y: auto;
+
+    scrollbar-width: thin;
 }
 
-.rc-premium .staff-rank,
-.rc-premium .staff-extra {
-    color: var(--rc-muted);
+.rc-premium .staff-breakdown-row {
+    display: grid;
+
+    grid-template-columns:
+        12px minmax(0, 1fr) auto;
+
+    align-items: center;
+
+    gap: 5px;
+
+    font-size: 10px;
+}
+
+.rc-premium .staff-rank {
+    color: var(--muted);
+    font-size: 9px;
 }
 
 .rc-premium .staff-name {
-    color: var(--rc-text);
+    overflow: hidden;
+
+    color: var(--text);
+
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
-.rc-premium .staff-breakdown-row strong {
-    color: var(--rc-gold-light);
+.rc-premium .staff-breakdown-row > strong {
+    color: var(--gold-light);
+    font-weight: 700;
+}
+
+.rc-premium .staff-extra {
+    margin-top: 9px;
+
+    color: var(--muted);
+    font-size: 9px;
 }
 
 .rc-premium .staff-total {
-    border-color: var(--rc-border);
+    display: flex;
+    justify-content: space-between;
+
+    gap: 6px;
+
+    margin-top: auto;
+    padding-top: 10px;
+
+    color: var(--muted);
+
+    font-size: 10px;
 }
 
-.rc-premium .staff-total span {
-    color: var(--rc-muted);
+.rc-premium .staff-total > strong {
+    color: var(--gold-light);
 }
 
-.rc-premium .staff-total strong {
-    color: var(--rc-gold-light);
-}
 
 /* =========================================================
-   EMPTY STATE
+   STAFF VIEW
 ========================================================= */
 
-.rc-premium .empty-state {
-    background: #0b2632;
-    border-color: var(--rc-border);
+.rc-premium.rc-staff .rc-breakdown .rc-mini {
+    grid-template-columns: 1fr;
+
+    gap: 12px;
+
+    margin-top: 8px;
 }
 
-.rc-premium .empty-state strong {
-    color: var(--rc-gold-light);
+.rc-premium.rc-staff .rc-mini > span {
+    min-height: 55px;
+
+    padding: 12px 15px;
+
+    font-size: 12px;
 }
 
-.rc-premium .empty-state span {
-    color: var(--rc-muted);
+.rc-premium.rc-staff .rc-mini b {
+    font-size: 23px;
 }
+
+.rc-premium.rc-staff .day-card {
+    min-height: 160px;
+}
+
 
 /* =========================================================
-   RESPONSIVE - DESKTOP / TABLET
+   COST DIALOG
 ========================================================= */
 
-@media (max-width: 1350px) {
+.rc-premium #rcCostDialog {
+    position: fixed;
+
+    width: min(420px, calc(100% - 32px));
+    max-height: 85vh;
+
+    padding: 24px;
+    margin: auto;
+
+    overflow-y: auto;
+
+    border: 1px solid var(--border);
+    border-radius: 16px;
+
+    background: var(--surface);
+    color: var(--text);
+
+    box-shadow: 0 20px 70px rgba(0, 0, 0, .4);
+}
+
+.rc-premium #rcCostDialog::backdrop {
+    background: rgba(0, 10, 18, .65);
+
+    backdrop-filter: blur(5px);
+}
+
+.rc-premium #rcCostDialog h2 {
+    margin-bottom: 18px;
+
+    color: var(--text);
+
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.rc-premium #rcCostDialog p {
+    margin-bottom: 12px;
+
+    color: var(--muted);
+
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.rc-premium #rcCostDialog p strong {
+    color: var(--gold);
+}
+
+.rc-premium #rcCostDialog form {
+    display: flex;
+    justify-content: flex-end;
+
+    margin-top: 20px;
+}
+
+.rc-premium #rcCostDialog button {
+    padding: 9px 18px;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    background: var(--surface-hover);
+    color: var(--text);
+
+    font-size: 12px;
+
+    cursor: pointer;
+}
+
+
+/* =========================================================
+   LIGHT MODE
+========================================================= */
+
+html[data-theme="light"] .stats-page.rc-premium {
+    --surface: #ffffff;
+    --surface-deep: #f5f8fb;
+    --surface-hover: #edf4f8;
+
+    --text: #203644;
+    --muted: #647b8b;
+
+    --gold: #a77c32;
+    --gold-light: #98702b;
+
+    --green: #16876a;
+    --blue: #347fbe;
+
+    --border: rgba(45, 77, 98, .13);
+    --chart-grid: rgba(45, 77, 98, .09);
+
+    --shadow: 0 4px 15px rgba(30, 65, 90, .04);
+}
+
+
+/* =========================================================
+   COMPACT DESKTOP
+========================================================= */
+
+@media (min-width: 1100px) and (max-height: 850px) {
+
+    .rc-premium .stats-header {
+        margin-bottom: 12px;
+    }
+
+    .rc-premium .stats-header h1 {
+        font-size: 24px;
+    }
+
+    .rc-premium .rc-kpis {
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .rc-premium .rc-metric {
+        min-height: 92px;
+        padding: 12px 14px;
+    }
+
+    .rc-premium .rc-charts {
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .rc-premium .analytics-card {
+        padding: 12px;
+    }
+
+    .rc-premium .chart-wrapper {
+        height: 145px;
+    }
+
+    .rc-premium .analytics-heading {
+        margin-bottom: 10px;
+    }
+
+    .rc-premium .rc-ring {
+        max-width: 120px;
+    }
+
+    .rc-premium .rc-ring-row {
+        grid-template-columns:
+            minmax(95px, 120px)
+            minmax(0, 1fr);
+
+        gap: 12px;
+    }
+
+    .rc-premium .rc-settlement {
+        margin-bottom: 10px;
+    }
+
+    .rc-premium .day-card-face {
+        padding: 10px;
+    }
+
+    .rc-premium .day-score > strong {
+        font-size: 22px;
+    }
+
+    .rc-premium .day-info {
+        gap: 4px;
+    }
+
+    .rc-premium .day-card {
+        min-height: 185px;
+    }
+}
+
+
+/* =========================================================
+   SMALL DESKTOP
+========================================================= */
+
+@media (max-width: 1200px) {
+
+    .rc-premium .rc-kpis {
+        gap: 9px;
+    }
+
+    .rc-premium .rc-metric {
+        padding: 13px;
+    }
+
+    .rc-premium .rc-metric > strong {
+        font-size: 21px;
+    }
+
+    .rc-premium .days-grid {
+        gap: 7px;
+    }
+
+    .rc-premium .day-card-face {
+        padding: 9px;
+    }
+
+    .rc-premium .rc-day-cost > strong {
+        font-size: 12px;
+    }
+}
+
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1000px) {
+
+    .rc-premium .rc-kpis {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .rc-premium .rc-charts {
+        grid-template-columns:
+            minmax(0, 1fr);
+    }
+
+    .rc-premium .chart-wrapper {
+        height: 200px;
+    }
+
+    .rc-premium .rc-ring-row {
+        grid-template-columns:
+            140px minmax(0, 1fr);
+    }
 
     .rc-premium .days-grid {
         grid-template-columns:
             repeat(4, minmax(0, 1fr));
     }
 
-    .rc-premium .rc-settlement .summary-grid {
+    .rc-premium .rc-settlement-grid {
         grid-template-columns:
             repeat(3, minmax(0, 1fr));
     }
 }
 
-@media (max-width: 900px) {
-
-    .rc-premium .summary-grid,
-    .rc-premium.rc-staff .summary-grid {
-        grid-template-columns:
-            repeat(2, minmax(0, 1fr));
-    }
-
-    .rc-premium .days-grid {
-        grid-template-columns:
-            repeat(2, minmax(0, 1fr));
-    }
-
-    .rc-premium .rc-settlement .summary-grid {
-        grid-template-columns:
-            repeat(2, minmax(0, 1fr));
-    }
-
-    .rc-premium .stats-header h1 {
-        font-size: 27px;
-    }
-}
 
 /* =========================================================
-   RESPONSIVE - MOBILE
+   MOBILE
 ========================================================= */
 
 @media (max-width: 600px) {
 
-    .rc-premium .rc-overview {
-        grid-template-columns: 1fr;
-        gap: 12px;
+    .stats-page.rc-premium {
+        padding: 0;
     }
 
     .rc-premium .stats-header {
-        padding: 18px;
+        align-items: flex-start;
+        flex-direction: column;
+
+        gap: 12px;
     }
 
     .rc-premium .stats-header h1 {
-        font-size: 25px;
+        font-size: 23px;
     }
 
-    .rc-premium .rc-hero,
-    .rc-premium .rc-finance {
-        min-height: 150px;
-        padding: 20px;
+    .rc-premium .rc-controls {
+        width: 100%;
     }
 
-    .rc-premium .rc-hero-amount {
-        font-size: 30px;
+    .rc-premium .rc-controls form {
+        flex: 1;
+    }
+
+    .rc-premium .rc-controls select {
+        width: 100%;
+    }
+
+    .rc-premium .rc-kpis {
+        gap: 8px;
     }
 
     .rc-premium .rc-metric {
         min-height: 100px;
-        padding: 14px;
+        padding: 12px;
     }
 
-    .rc-premium .rc-metric strong {
-        font-size: 21px;
+    .rc-premium .rc-metric > strong {
+        font-size: 19px;
     }
 
-    .rc-premium .analytics-card,
-    .rc-premium .daily-section {
-        padding: 16px;
+    .rc-premium .rc-metric > span:not(.rc-metric-icon) {
+        font-size: 10px;
+    }
+
+    .rc-premium .rc-metric-icon {
+        top: 10px;
+        right: 10px;
+
+        width: 25px;
+        height: 25px;
+    }
+
+    .rc-premium .rc-metric-icon svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .rc-premium .analytics-card {
+        padding: 13px;
     }
 
     .rc-premium .chart-wrapper {
-        height: 240px;
+        height: 180px;
     }
-}
-
-@media (max-width: 380px) {
 
     .rc-premium .days-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 8px;
+    }
+
+    .rc-premium .day-card-face {
+        padding: 12px;
+    }
+
+    .rc-premium .rc-settlement-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
     }
 }
+
 
 /* =========================================================
    ACCESSIBILITY
 ========================================================= */
 
-.rc-premium .day-card:focus-visible,
-.rc-premium summary:focus-visible {
-    outline: 2px solid var(--rc-gold);
+.rc-premium button:focus-visible,
+.rc-premium select:focus-visible,
+.rc-premium summary:focus-visible,
+.rc-premium .day-card:focus-visible {
+    outline: 2px solid var(--gold);
     outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
 
-    .rc-premium .day-card-inner,
-    .rc-premium .summary-card,
-    .rc-premium .rc-cost-fill {
+    .rc-premium *,
+    .rc-premium *::before,
+    .rc-premium *::after {
+        animation: none !important;
         transition: none !important;
     }
-}
-
-/* =========================================================
-   OCEAN & GOLD CHART LEGEND
-========================================================= */
-
-.rc-premium .point-dot {
-    background: #d9b66f;
-}
-
-.rc-premium .combo-dot {
-    background: #50d9ae;
 }
