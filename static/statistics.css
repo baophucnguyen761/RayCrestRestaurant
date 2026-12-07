@@ -1242,3 +1242,780 @@ html[data-theme="light"] .manager-money {
 .flip-hint {
     font-size: 9px;
 }
+
+
+/* =========================================================
+   RAYCREST STATISTICS
+   PREMIUM OCEAN & GOLD
+========================================================= */
+
+.stats-page.rc-premium {
+    --rc-gold: #d9b66f;
+    --rc-gold-light: #f3d99e;
+    --rc-ocean: #071e29;
+    --rc-surface: #0c2a36;
+    --rc-surface-light: #123642;
+    --rc-border: rgba(217, 182, 111, .20);
+    --rc-text: #edf5f7;
+    --rc-muted: #91adb7;
+    --rc-green: #50d9ae;
+
+    color: var(--rc-text);
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.rc-premium .stats-header {
+    position: relative;
+    padding: 25px;
+    margin-bottom: 22px;
+
+    border: 1px solid var(--rc-border);
+    border-radius: 20px;
+
+    background:
+        radial-gradient(
+            ellipse at top right,
+            rgba(217, 182, 111, .09),
+            transparent 55%
+        ),
+        linear-gradient(
+            135deg,
+            #071e29,
+            #103642
+        );
+}
+
+.rc-premium .stats-header h1 {
+    color: var(--rc-gold-light);
+
+    font-family: Georgia, serif;
+    font-size: 32px;
+    font-weight: 600;
+
+    letter-spacing: -.5px;
+}
+
+.rc-premium .stats-header p {
+    color: var(--rc-muted);
+    font-size: 12px;
+}
+
+.rc-premium .stats-header p strong {
+    color: var(--rc-gold-light);
+}
+
+.rc-premium .eyebrow,
+.rc-premium .section-label {
+    color: var(--rc-gold);
+
+    font-size: 10px;
+    font-weight: 800;
+
+    letter-spacing: 2px;
+}
+
+/* =========================================================
+   WEEK SELECTOR
+========================================================= */
+
+.rc-premium .week-select-box {
+    background: rgba(4, 21, 30, .65);
+
+    border: 1px solid var(--rc-border);
+    border-radius: 12px;
+
+    box-shadow: none;
+}
+
+.rc-premium .week-select-box label {
+    color: var(--rc-gold);
+    font-size: 9px;
+}
+
+.rc-premium .week-select-box select {
+    padding: 10px;
+
+    background: #102e3a;
+    color: var(--rc-text);
+
+    border: 1px solid var(--rc-border);
+    border-radius: 8px;
+
+    font-size: 12px;
+}
+
+.rc-premium .week-select-box select option {
+    background: #102e3a;
+    color: var(--rc-text);
+}
+
+.rc-premium .week-select-box select:focus {
+    border-color: var(--rc-gold);
+
+    box-shadow:
+        0 0 0 3px rgba(217, 182, 111, .10);
+}
+
+/* =========================================================
+   MAIN OVERVIEW
+========================================================= */
+
+.rc-premium .rc-overview {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.rc-premium .rc-overview:empty {
+    display: none;
+}
+
+.rc-premium .rc-hero,
+.rc-premium .rc-finance {
+    position: relative;
+
+    min-width: 0;
+    min-height: 185px;
+
+    padding: 24px;
+    margin: 0;
+
+    overflow: hidden;
+
+    border: 1px solid var(--rc-border);
+    border-radius: 18px;
+
+    background:
+        radial-gradient(
+            ellipse at bottom right,
+            rgba(217, 182, 111, .08),
+            transparent 65%
+        ),
+        linear-gradient(
+            145deg,
+            #0b2935,
+            #071e29
+        );
+
+    box-shadow:
+        0 12px 30px rgba(0, 0, 0, .14);
+}
+
+.rc-premium .rc-hero h2,
+.rc-premium .rc-finance h2 {
+    margin: 12px 0;
+
+    color: var(--rc-text);
+
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.rc-premium .rc-hero-amount {
+    margin: 10px 0;
+
+    color: var(--rc-gold-light);
+
+    font-size: clamp(25px, 3vw, 40px);
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+
+    letter-spacing: -1px;
+
+    overflow-wrap: anywhere;
+}
+
+.rc-premium .rc-finance .rc-hero-amount {
+    color: var(--rc-green);
+}
+
+.rc-premium .rc-hero p,
+.rc-premium .rc-finance p {
+    margin: 8px 0;
+
+    color: var(--rc-muted);
+
+    font-size: 12px;
+}
+
+.rc-premium .rc-hero small,
+.rc-premium .rc-finance small {
+    color: var(--rc-muted);
+
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+/* =========================================================
+   COST DISTRIBUTION BAR
+========================================================= */
+
+.rc-premium .rc-cost-bar {
+    width: 100%;
+    height: 8px;
+
+    margin: 18px 0 10px;
+
+    overflow: hidden;
+
+    background: var(--rc-green);
+
+    border-radius: 20px;
+}
+
+.rc-premium .rc-cost-fill {
+    max-width: 100%;
+    min-width: 0;
+
+    height: 100%;
+
+    border-radius: 20px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #b58a43,
+            #efd394
+        ) !important;
+
+    transition: width .5s ease;
+}
+
+/* =========================================================
+   SUMMARY METRICS
+========================================================= */
+
+.rc-premium .summary-grid {
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.rc-premium.rc-staff .summary-grid {
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+}
+
+.rc-premium .rc-metric {
+    position: relative;
+
+    min-width: 0;
+    min-height: 110px;
+
+    padding: 20px;
+
+    border: 1px solid var(--rc-border);
+    border-radius: 15px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #102f3b,
+            #0a2530
+        );
+
+    box-shadow: none;
+}
+
+.rc-premium .rc-metric::before {
+    content: "";
+
+    position: absolute;
+
+    top: 15px;
+    right: 15px;
+
+    width: 6px;
+    height: 6px;
+
+    background: var(--rc-gold);
+    border-radius: 50%;
+
+    box-shadow:
+        0 0 12px rgba(217, 182, 111, .35);
+}
+
+.rc-premium .rc-metric:hover {
+    transform: translateY(-3px);
+    border-color: rgba(217, 182, 111, .45);
+}
+
+.rc-premium .rc-metric span {
+    color: var(--rc-muted);
+
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.rc-premium .rc-metric strong {
+    margin: 8px 0;
+
+    color: var(--rc-text);
+
+    font-size: clamp(19px, 2vw, 27px);
+    font-weight: 750;
+
+    font-variant-numeric: tabular-nums;
+
+    overflow-wrap: anywhere;
+}
+
+.rc-premium .rc-metric small {
+    color: var(--rc-muted);
+    font-size: 10px;
+}
+
+/* =========================================================
+   SETTLEMENT DETAILS
+========================================================= */
+
+.rc-premium .rc-settlement {
+    padding: 16px 20px;
+
+    border: 1px solid var(--rc-border);
+    border-radius: 14px;
+
+    background: #0b2732;
+}
+
+.rc-premium .rc-settlement summary {
+    color: var(--rc-gold-light);
+
+    font-size: 12px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+.rc-premium .rc-settlement[open] summary {
+    margin-bottom: 18px;
+}
+
+.rc-premium .rc-settlement .summary-grid {
+    grid-template-columns:
+        repeat(5, minmax(0, 1fr));
+
+    margin-bottom: 0;
+}
+
+.rc-premium .rc-settlement .rc-metric {
+    min-height: 90px;
+    padding: 14px;
+}
+
+.rc-premium .rc-settlement .rc-metric strong {
+    font-size: 19px;
+}
+
+/* =========================================================
+   ANALYTICS PANEL
+========================================================= */
+
+.rc-premium .analytics-card,
+.rc-premium .daily-section {
+    border-color: var(--rc-border);
+
+    background:
+        linear-gradient(
+            145deg,
+            #0c2935,
+            #081f2a
+        );
+
+    box-shadow:
+        0 12px 30px rgba(0, 0, 0, .12);
+}
+
+.rc-premium .analytics-heading,
+.rc-premium .daily-heading {
+    border-bottom:
+        1px solid var(--rc-border);
+}
+
+.rc-premium .analytics-heading h2,
+.rc-premium .daily-heading h2 {
+    color: var(--rc-gold-light);
+
+    font-family: Georgia, serif;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.rc-premium .analytics-heading p,
+.rc-premium .daily-heading p {
+    color: var(--rc-muted);
+    font-size: 11px;
+}
+
+.rc-premium .chart-legend span {
+    color: var(--rc-muted);
+    font-size: 11px;
+}
+
+.rc-premium .point-dot {
+    background: #45e0ff;
+}
+
+.rc-premium .combo-dot {
+    background: #a884ff;
+}
+
+.rc-premium .chart-wrapper {
+    height: 300px;
+}
+
+/* =========================================================
+   DAILY CARDS
+========================================================= */
+
+.rc-premium .days-grid {
+    grid-template-columns:
+        repeat(7, minmax(0, 1fr));
+
+    gap: 10px;
+}
+
+.rc-premium .day-card {
+    min-width: 0;
+
+    border: 1px solid var(--rc-border);
+    border-radius: 14px;
+
+    background: #0b2632;
+}
+
+.rc-premium .day-card.has-data {
+    background:
+        linear-gradient(
+            145deg,
+            #133743,
+            #0b2632
+        );
+}
+
+.rc-premium .day-card.is-flippable {
+    height: 285px;
+    min-height: 285px;
+
+    border: none;
+    background: transparent;
+}
+
+.rc-premium .day-card.is-flippable .day-card-face {
+    padding: 13px;
+
+    border: 1px solid var(--rc-border);
+    border-radius: 14px;
+}
+
+.rc-premium .day-card.is-flippable .day-card-front {
+    background:
+        linear-gradient(
+            145deg,
+            #133743,
+            #0b2632
+        );
+}
+
+.rc-premium .day-card.is-flippable .day-card-back {
+    background:
+        linear-gradient(
+            145deg,
+            #102f3b,
+            #081f2a
+        );
+}
+
+.rc-premium .day-card-top {
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.rc-premium .day-card-top strong {
+    color: var(--rc-gold-light);
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.rc-premium .active-badge {
+    color: var(--rc-green);
+
+    border-color: rgba(80, 217, 174, .15);
+    background: rgba(80, 217, 174, .08);
+
+    font-size: 8px;
+}
+
+.rc-premium .empty-badge {
+    color: var(--rc-muted);
+}
+
+.rc-premium .day-score {
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+
+    border-color: var(--rc-border);
+}
+
+.rc-premium .day-score span {
+    color: var(--rc-muted);
+    font-size: 10px;
+}
+
+.rc-premium .day-score strong {
+    color: var(--rc-gold-light);
+    font-size: 26px;
+}
+
+.rc-premium .day-info {
+    gap: 8px;
+}
+
+.rc-premium .day-info span {
+    color: var(--rc-muted);
+    font-size: 10px;
+}
+
+.rc-premium .day-info strong {
+    color: var(--rc-text);
+    font-size: 11px;
+}
+
+/* =========================================================
+   DAILY COST - MANAGER ONLY
+========================================================= */
+
+.rc-premium .rc-day-cost {
+    display: flex;
+    flex-direction: column;
+
+    gap: 4px;
+
+    margin-top: 12px;
+    padding-top: 10px;
+
+    border-top:
+        1px solid var(--rc-border);
+}
+
+.rc-premium .rc-day-cost span {
+    color: var(--rc-muted);
+    font-size: 9px;
+}
+
+.rc-premium .rc-day-cost strong {
+    color: var(--rc-gold-light);
+
+    font-size: 14px;
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+
+    overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   STAFF BREAKDOWN
+========================================================= */
+
+.rc-premium .flip-hint {
+    color: var(--rc-muted);
+    font-size: 9px;
+}
+
+.rc-premium .flip-back-icon {
+    color: var(--rc-gold);
+}
+
+.rc-premium .staff-breakdown-title {
+    color: var(--rc-gold);
+
+    font-size: 9px;
+    letter-spacing: .8px;
+}
+
+.rc-premium .staff-breakdown-list {
+    gap: 9px;
+
+    max-height: 165px;
+    overflow-y: auto;
+}
+
+.rc-premium .staff-rank,
+.rc-premium .staff-extra {
+    color: var(--rc-muted);
+}
+
+.rc-premium .staff-name {
+    color: var(--rc-text);
+}
+
+.rc-premium .staff-breakdown-row strong {
+    color: var(--rc-gold-light);
+}
+
+.rc-premium .staff-total {
+    border-color: var(--rc-border);
+}
+
+.rc-premium .staff-total span {
+    color: var(--rc-muted);
+}
+
+.rc-premium .staff-total strong {
+    color: var(--rc-gold-light);
+}
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+.rc-premium .empty-state {
+    background: #0b2632;
+    border-color: var(--rc-border);
+}
+
+.rc-premium .empty-state strong {
+    color: var(--rc-gold-light);
+}
+
+.rc-premium .empty-state span {
+    color: var(--rc-muted);
+}
+
+/* =========================================================
+   RESPONSIVE - DESKTOP / TABLET
+========================================================= */
+
+@media (max-width: 1350px) {
+
+    .rc-premium .days-grid {
+        grid-template-columns:
+            repeat(4, minmax(0, 1fr));
+    }
+
+    .rc-premium .rc-settlement .summary-grid {
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+
+    .rc-premium .summary-grid,
+    .rc-premium.rc-staff .summary-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .rc-premium .days-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .rc-premium .rc-settlement .summary-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .rc-premium .stats-header h1 {
+        font-size: 27px;
+    }
+}
+
+/* =========================================================
+   RESPONSIVE - MOBILE
+========================================================= */
+
+@media (max-width: 600px) {
+
+    .rc-premium .rc-overview {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .rc-premium .stats-header {
+        padding: 18px;
+    }
+
+    .rc-premium .stats-header h1 {
+        font-size: 25px;
+    }
+
+    .rc-premium .rc-hero,
+    .rc-premium .rc-finance {
+        min-height: 150px;
+        padding: 20px;
+    }
+
+    .rc-premium .rc-hero-amount {
+        font-size: 30px;
+    }
+
+    .rc-premium .rc-metric {
+        min-height: 100px;
+        padding: 14px;
+    }
+
+    .rc-premium .rc-metric strong {
+        font-size: 21px;
+    }
+
+    .rc-premium .analytics-card,
+    .rc-premium .daily-section {
+        padding: 16px;
+    }
+
+    .rc-premium .chart-wrapper {
+        height: 240px;
+    }
+}
+
+@media (max-width: 380px) {
+
+    .rc-premium .days-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+.rc-premium .day-card:focus-visible,
+.rc-premium summary:focus-visible {
+    outline: 2px solid var(--rc-gold);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .rc-premium .day-card-inner,
+    .rc-premium .summary-card,
+    .rc-premium .rc-cost-fill {
+        transition: none !important;
+    }
+}
+
+/* =========================================================
+   OCEAN & GOLD CHART LEGEND
+========================================================= */
+
+.rc-premium .point-dot {
+    background: #d9b66f;
+}
+
+.rc-premium .combo-dot {
+    background: #50d9ae;
+}

@@ -9,7 +9,7 @@ Thống kê | RayCrest
 
 <link
     rel="stylesheet"
-    href="{{ url_for('static', filename='statistics.css') }}?v=11"
+    href="{{ url_for('static', filename='statistics.css') }}?v=13"
 >
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -288,8 +288,6 @@ Thống kê | RayCrest
                 {% if is_manager and day.total_records > 0 %}
                 role="button"
                 tabindex="0"
-                onclick="flipDayCard(this)"
-                onkeydown="flipDayCardKey(event, this)"
                 {% endif %}
             >
 
@@ -506,245 +504,29 @@ Thống kê | RayCrest
 
 
 <!-- =========================================
-     CHART
+     STATISTICS CHART DATA
 ========================================= -->
 
 {% if selected_week %}
 
-<script>
-
-const chartLabels =
-    {{ chart_labels | tojson }};
-
-const chartPoints =
-    {{ chart_points | tojson }};
-
-const chartCombos =
-    {{ chart_combos | tojson }};
-
-
-const chartCanvas =
-    document.getElementById("dailyChart");
-
-
-if (chartCanvas) {
-
-    new Chart(chartCanvas, {
-
-        type: "bar",
-
-        data: {
-
-            labels: chartLabels,
-
-            datasets: [
-
-                {
-                    type: "bar",
-
-                    label: "Điểm",
-
-                    data: chartPoints,
-
-                    backgroundColor:
-                        "rgba(57, 218, 255, 0.65)",
-
-                    borderColor:
-                        "#45e0ff",
-
-                    borderWidth: 1,
-
-                    borderRadius: 8,
-
-                    maxBarThickness: 45
-                },
-
-
-                {
-                    type: "line",
-
-                    label: "Combo",
-
-                    data: chartCombos,
-
-                    borderColor:
-                        "#a884ff",
-
-                    backgroundColor:
-                        "#a884ff",
-
-                    pointBackgroundColor:
-                        "#a884ff",
-
-                    pointBorderColor:
-                        "#ffffff",
-
-                    pointBorderWidth: 2,
-
-                    pointRadius: 5,
-
-                    pointHoverRadius: 7,
-
-                    borderWidth: 3,
-
-                    tension: 0.35
-                }
-
-            ]
-
-        },
-
-
-        options: {
-
-            responsive: true,
-
-            maintainAspectRatio: false,
-
-
-            interaction: {
-
-                mode: "index",
-
-                intersect: false
-
-            },
-
-
-            plugins: {
-
-                legend: {
-                    display: false
-                },
-
-
-                tooltip: {
-
-                    backgroundColor:
-                        "#071a24",
-
-                    titleColor:
-                        "#ffffff",
-
-                    bodyColor:
-                        "#dff9ff",
-
-                    borderColor:
-                        "rgba(70,220,255,.18)",
-
-                    borderWidth: 1,
-
-                    padding: 13,
-
-                    displayColors: true
-
-                }
-
-            },
-
-
-            scales: {
-
-                x: {
-
-                    grid: {
-                        display: false
-                    },
-
-                    border: {
-                        display: false
-                    },
-
-                    ticks: {
-
-                        color:
-                            "#7899a6",
-
-                        font: {
-                            weight: "bold"
-                        }
-
-                    }
-
-                },
-
-
-                y: {
-
-                    beginAtZero: true,
-
-                    border: {
-                        display: false
-                    },
-
-                    grid: {
-
-                        color:
-                            "rgba(255,255,255,.045)"
-
-                    },
-
-                    ticks: {
-
-                        color:
-                            "#658693",
-
-                        precision: 0
-
-                    }
-
-                }
-
-            }
-
-        }
-
-    });
-
+<script
+    type="application/json"
+    id="statisticsChartData"
+>
+{
+    "labels": {{ chart_labels | tojson }},
+    "points": {{ chart_points | tojson }},
+    "combos": {{ chart_combos | tojson }}
 }
-
 </script>
 
 {% endif %}
 
-<script>
 
-function flipDayCard(card) {
-
-    if (
-        !card.classList.contains(
-            "is-flippable"
-        )
-    ) {
-        return;
-    }
-
-    card.classList.toggle(
-        "flipped"
-    );
-}
-
-
-function flipDayCardKey(
-    event,
-    card
-) {
-
-    if (
-        event.key === "Enter"
-        ||
-        event.key === " "
-    ) {
-
-        event.preventDefault();
-
-        flipDayCard(card);
-    }
-
-}
-
-
-</script>
+<script
+    src="{{ url_for('static', filename='statistics.js') }}?v=1"
+    defer
+></script>
 
 
 {% endblock %}
