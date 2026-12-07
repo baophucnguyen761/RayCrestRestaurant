@@ -702,14 +702,39 @@ def calculate_order(combos, sub_combo, water_single, small_bread, bread_400, bre
 BREAD_PER_COMBO = 6
 DRINK_PER_COMBO = 6
 
-# 1 bánh:
-# 1 Bột ngô
-# 1 Hương vị
-# 1 Sốt
-#
-# 1 nước:
-# 2 Nước tinh khiết
-# 1 Hương vị
+# =========================================================
+# CB2 - INGREDIENT COST
+# =========================================================
+
+CB2_DEFAULT_INGREDIENT_COSTS = {
+    "raw_corn": 28,
+    "pure_water": 11,
+    "flavor": 11,
+    "sauce": 11,
+    "fruit_juice": 11,
+    "vegetable_juice": 11
+}
+
+
+def calculate_cb2_unit_cost(prices=None):
+
+    if prices is None:
+        prices = CB2_DEFAULT_INGREDIENT_COSTS
+
+    corn_powder_cost = prices["raw_corn"] / 2
+
+    bread_cost = (
+        corn_powder_cost
+        + prices["flavor"]
+        + prices["sauce"]
+    )
+
+    drink_cost = (
+        prices["pure_water"] * 2
+        + prices["flavor"]
+    )
+
+    return (bread_cost * 6) + (drink_cost * 6)
 
 
 def calculate_combo_ingredients(combo_qty):
@@ -6527,6 +6552,132 @@ def statistics():
                     0
                 )
 
+
+
+    # =========================================
+    # COST MANAGEMENT - MANAGER ONLY
+    # =========================================
+
+    cost_summary = None
+    employee_summary = None
+
+    if is_manager:
+
+        cb2_unit_cost = calculate_cb2_unit_cost()
+
+        total_cb2_cost = (
+            total_sub_combo * cb2_unit_cost
+        )
+
+        cb2_revenue = (
+            total_sub_combo * SUB_COMBO_RESTAURANT_PRICE
+        )
+
+        cb2_net_profit = (
+            cb2_revenue - total_cb2_cost
+        )
+
+        cost_percentage = (
+            total_cb2_cost / cb2_revenue * 100
+            if cb2_revenue > 0
+            else 0
+        )
+
+        profit_percentage = (
+            cb2_net_profit / cb2_revenue * 100
+            if cb2_revenue > 0
+            else 0
+        )
+
+        cost_summary = {
+            "cb1_quantity": total_combos,
+            "cb1_configured": False,
+
+            "cb2_quantity": total_sub_combo,
+            "cb2_unit_cost": cb2_unit_cost,
+            "cb2_total_cost": total_cb2_cost,
+
+            "total_cost": total_cb2_cost,
+
+            "cb2_revenue": cb2_revenue,
+            "cb2_net_profit": cb2_net_profit,
+
+            "cost_percentage": round(
+                cost_percentage, 1
+            ),
+
+            "profit_percentage": round(
+                profit_percentage, 1
+            )
+        }
+
+        # Giá vốn từng ngày
+        for day in daily_data:
+
+            day_cb2 = day["total_sub_combo"]
+
+            day["total_cost"] = (
+                day_cb2 * cb2_unit_cost
+            )
+
+            day["cb2_revenue"] = (
+                day_cb2 * SUB_COMBO_RESTAURANT_PRICE
+            )
+
+            day["cb2_net_profit"] = (
+                day["cb2_revenue"]
+                - day["total_cost"]
+            )
+
+    # =========================================
+    # EMPLOYEE PERSONAL PERFORMANCE
+    # =========================================
+
+    else:
+
+        employee_sales = sum(
+            order["staff_total"] or 0
+            for order in orders
+        )
+
+        employee_income = sum(
+            order["profit"] or 0
+            for order in orders
+        )
+
+        employee_bill_combos = sum(
+            (order["combos"] or 0)
+            + (order["sub_combo"] or 0)
+            for order in orders
+            if order["payment_method"] == "bill"
+        )
+
+        employee_total_combos = (
+            total_combos + total_sub_combo
+        )
+
+        employee_summary = {
+            "total_sales": employee_sales,
+
+            "total_income": employee_income,
+
+            "total_combos": employee_total_combos,
+
+            "total_points": total_points,
+
+            "bill_combos": employee_bill_combos,
+
+            "average_daily_combos": round(
+                employee_total_combos / 7,
+                1
+            ),
+
+            "bill_percentage": round(
+                employee_bill_combos
+                / employee_total_combos * 100,
+                1
+            ) if employee_total_combos > 0 else 0
+        }
     # =========================================
     # CHART
     # =========================================
@@ -6557,6 +6708,8 @@ def statistics():
         "statistics.html",
 
         is_manager=is_manager,
+        cost_summary=cost_summary,
+        employee_summary=employee_summary,
 
         weeks=weeks,
         selected_week=selected_week,

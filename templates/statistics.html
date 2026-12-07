@@ -9,7 +9,7 @@ Thống kê | RayCrest
 
 <link
     rel="stylesheet"
-    href="{{ url_for('static', filename='statistics.css') }}?v=10"
+    href="{{ url_for('static', filename='statistics.css') }}?v=11"
 >
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -21,7 +21,7 @@ Thống kê | RayCrest
 
 
 
-<div class="stats-page">
+<div class="stats-page rc-premium {% if is_manager %}rc-manager{% else %}rc-staff{% endif %}">
 
 
     <!-- =====================================
@@ -113,206 +113,64 @@ Thống kê | RayCrest
          SUMMARY
     ====================================== -->
 
-    <div class="summary-grid">
-
-        <div class="summary-card">
-
-            <div class="summary-icon">
-                📦
+    {% macro money(value) %}${{ "{:,.0f}".format(value or 0) }}{% endmacro %}
+    {% macro metric(label, value, note='') %}
+    <div class="summary-card rc-metric"><div><span>{{ label }}</span><strong>{{ value }}</strong><small>{{ note }}</small></div></div>
+    {% endmacro %}
+    <div class="rc-overview">
+    {% if is_manager and cost_summary %}
+        <section class="rc-hero analytics-card">
+            <span class="section-label">WEEKLY COST · CB2</span>
+            <h2>Giá vốn nguyên liệu</h2>
+            <div class="rc-hero-amount">{{ money(cost_summary.cb2_total_cost) }}</div>
+            <p>{{ cost_summary.cb2_quantity }} CB2 × {{ money(cost_summary.cb2_unit_cost) }}</p>
+            <small>Chưa bao gồm CB1 và món lẻ.</small>
+        </section>
+        <section class="rc-finance analytics-card">
+            <span class="section-label">CB2 PERFORMANCE</span>
+            <h2>Lợi nhuận CB2 ước tính</h2>
+            <div class="rc-hero-amount">{{ money(cost_summary.cb2_net_profit) }}</div>
+            <div class="rc-cost-bar" role="img" aria-label="Giá vốn {{ cost_summary.cost_percentage }}%, lợi nhuận {{ cost_summary.profit_percentage }}%">
+                <div class="rc-cost-fill" style="width: {{ cost_summary.cost_percentage }}%; background: #d8b46a; height: 8px;"></div>
             </div>
-
-            <div>
-
-                <span>
-                    Combo đã bán
-                </span>
-
-                <strong>
-                    {{
-                        total_combos
-                        + total_sub_combo
-                    }}
-                </strong>
-
-                <small>
-                    Trong tuần
-                </small>
-
-            </div>
-
-        </div>
-
-
-
-        <div class="summary-card">
-
-            <div class="summary-icon">
-                🧾
-            </div>
-
-            <div>
-
-                <span>
-                    Bill hoàn thành
-                </span>
-
-                <strong>
-                    {{ total_records }}
-                </strong>
-
-                <small>
-                    Đã thanh toán
-                </small>
-
-            </div>
-
-        </div>
-
-
-
-
-
-        {% if is_manager %}
-
-        <div class="summary-card manager-money">
-
-            <div class="summary-icon">
-                💰
-            </div>
-
-            <div>
-                <span>
-                    Nhà hàng thu
-                </span>
-
-                <strong>
-                    ${{ "{:,.0f}".format(
-                        total_restaurant
-                    ) }}
-                </strong>
-
-                <small>
-                    {{ selected_week }}
-                </small>
-            </div>
-
-        </div>
-
-
-        <div class="summary-card manager-money">
-
-            <div class="summary-icon">
-                ✅
-            </div>
-
-            <div>
-                <span>Đã thu</span>
-
-                <strong>
-                    ${{ "{:,.0f}".format(total_collected) }}
-                </strong>
-
-                <small>
-                    Tiền đã thực nhận
-                </small>
-            </div>
-
-        </div>
-
-
-        <div class="summary-card manager-money">
-
-            <div class="summary-icon">
-                ⏳
-            </div>
-
-            <div>
-                <span>Chưa thu</span>
-
-                <strong>
-                    ${{ "{:,.0f}".format(total_uncollected) }}
-                </strong>
-
-                <small>
-                    Nhân viên còn phải trả
-                </small>
-            </div>
-
-        </div>
-
-
-        <div class="summary-card manager-money">
-
-            <div class="summary-icon">
-                ✅
-            </div>
-
-            <div>
-                <span>Đã trả NV</span>
-
-                <strong>
-                    ${{ "{:,.0f}".format(total_staff_paid) }}
-                </strong>
-
-                <small>
-                    Đã đối soát
-                </small>
-            </div>
-
-        </div>
-
-
-        <div class="summary-card manager-money">
-
-            <div class="summary-icon">
-                ⏳
-            </div>
-
-            <div>
-                <span>Chưa trả NV</span>
-
-                <strong>
-                    ${{ "{:,.0f}".format(total_staff_unpaid) }}
-                </strong>
-
-                <small>
-                    Nhà hàng còn nợ
-                </small>
-            </div>
-
-        </div>
-
-
-        <div class="summary-card manager-money">
-
-            <div class="summary-icon">
-                💵
-            </div>
-
-            <div>
-                <span>
-                    Lợi nhuận
-                </span>
-
-                <strong>
-                    ${{ "{:,.0f}".format(
-                        total_profit
-                    ) }}
-                </strong>
-
-                <small>
-                    Manager only
-                </small>
-            </div>
-
-        </div>
-
-        {% endif %}
-
-
+            <p>Giá vốn {{ cost_summary.cost_percentage }}% · Lợi nhuận {{ cost_summary.profit_percentage }}%</p>
+            <small>Ước tính theo giá chuẩn, chưa trừ giảm giá.</small>
+        </section>
+    {% elif not is_manager and employee_summary %}
+        <section class="rc-hero analytics-card">
+            <span class="section-label">PERSONAL EARNINGS</span>
+            <h2>Thu nhập trong tuần</h2>
+            <div class="rc-hero-amount">{{ money(employee_summary.total_income) }}</div>
+            <p>Chưa bao gồm tiền thưởng</p>
+        </section>
+        <section class="rc-finance analytics-card">
+            <span class="section-label">PERSONAL SALES</span>
+            <h2>Doanh số cá nhân</h2>
+            <div class="rc-hero-amount">{{ money(employee_summary.total_sales) }}</div>
+            <p>{{ employee_summary.bill_combos }} combo ghi bill</p>
+        </section>
+    {% endif %}
     </div>
-
-
+    <div class="summary-grid">
+        {{ metric('Combo đã bán', total_combos + total_sub_combo, 'CB1: ' ~ total_combos ~ ' · CB2: ' ~ total_sub_combo) }}
+        {{ metric('Tổng điểm', total_points) }}
+        {{ metric('Bill hoàn thành', total_records) }}
+        {% if is_manager %}
+        {{ metric('Nhà hàng thu', money(total_restaurant), selected_week) }}
+        {% endif %}
+    </div>
+    {% if is_manager %}
+    <details class="rc-settlement analytics-card">
+        <summary>Chi tiết công nợ và thanh toán</summary>
+        <div class="summary-grid">
+            {{ metric('Đã thu', money(total_collected)) }}
+            {{ metric('Chưa thu', money(total_uncollected)) }}
+            {{ metric('Đã trả NV', money(total_staff_paid)) }}
+            {{ metric('Chưa trả NV', money(total_staff_unpaid)) }}
+            {{ metric('Lợi nhuận (chỉ số cũ)', money(total_profit)) }}
+        </div>
+    </details>
+    {% endif %}
 
     <!-- =====================================
          CHART
@@ -525,6 +383,13 @@ Thống kê | RayCrest
 
                         </div>
 
+
+                        {% if is_manager and cost_summary %}
+                        <div class="rc-day-cost">
+                            <span>Giá vốn CB2</span>
+                            <strong>{{ money(day.total_cost) }}</strong>
+                        </div>
+                        {% endif %}
 
                         {% if is_manager and day.total_records > 0 %}
 
