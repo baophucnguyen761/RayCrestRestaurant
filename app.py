@@ -6093,7 +6093,302 @@ def ranking_receipt():
 
     })
  
- 
+
+
+# =========================================================
+# WEEKLY STAFF SETTLEMENT
+# =========================================================
+
+def get_weekly_collection_data(db, week):
+
+    staff_rows = db.execute("""
+        SELECT MIN(staff_name) AS staff_name
+        FROM orders
+        WHERE week_name = ?
+        AND paid = 1
+        GROUP BY LOWER(staff_name)
+    """, (week,)).fetchall()
+
+    employees = []
+
+    for row in staff_rows:
+
+        staff = row["staff_name"]
+
+        payment = get_effective_week_payment(
+            db, staff, week
+        )
+
+        balance = payment["final_balance"]
+
+        settlement = db.execute("""
+            SELECT amount, settled_by, settled_at
+            FROM staff_settlements
+            WHERE week_name = ?
+            AND LOWER(staff_name) = LOWER(?)
+            LIMIT 1
+        """, (week, staff)).fetchone()
+
+        settled = (
+            settlement["amount"] or 0
+            if settlement else 0
+        )
+
+        remaining = balance - settled
+
+        if balance <= 0 and remaining <= 0:
+            continue
+
+        total_due = max(balance, remaining, 0)
+
+        collected = max(
+            min(settled, total_due),
+            0
+        )
+
+        employees.append({
+            "name": staff,
+            "total_due": total_due,
+            "collected": collected,
+            "remaining": max(remaining, 0),
+            "is_paid": remaining == 0 and settled > 0,
+            "settled_by": (
+                settlement["settled_by"]
+                if settlement else None
+            ),
+            "settled_at": (
+                settlement["settled_at"]
+                if settlement else None
+            )
+        })
+
+    employees.sort(
+        key=lambda item: (
+            item["is_paid"],
+            -item["remaining"],
+            item["name"].lower()
+        )
+    )
+
+    return {
+        "success": True,
+        "week": week,
+        "employees": employees,
+        "total_due": sum(
+            item["total_due"] for item in employees
+        ),
+        "total_collected": sum(
+            item["collected"] for item in employees
+        ),
+        "total_remaining": sum(
+            item["remaining"] for item in employees
+        ),
+        "total_staff": len(employees),
+        "paid_staff": sum(
+            1 for item in employees
+            if item["is_paid"]
+        )
+    }
+
+
+@app.route("/statistics/settlements")
+def statistics_settlements():
+
+    if not is_manager():
+        return jsonify({
+            "success": False,
+            "message": "Bạn không có quyền truy cập."
+        }), 403
+
+    week = request.args.get("week", "").strip()
+
+    if not week:
+        return jsonify({
+            "success": False,
+            "message": "Vui lòng chọn tuần."
+        }), 400
+
+    db = get_db()
+
+    return jsonify(
+        get_weekly_collection_data(db, week)
+    )
+
+
+@app.route(
+    "/statistics/settlements/update",
+    methods=["POST"]
+)
+def update_statistics_settlement():
+
+    if not is_manager():
+        return jsonify({
+            "success": False,
+            "message": "Bạn không có quyền thực hiện."
+        }), 403
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "success": False,
+            "message": "Dữ liệu không hợp lệ."
+        }), 400
+
+    staff = data.get("staff", "")
+    week = data.get("week", "")
+    checked = data.get("checked")
+
+    if (
+        not isinstance(staff, str)
+        or not isinstance(week, str)
+        or not isinstance(checked, bool)
+    ):
+        return jsonify({
+            "success": False,
+            "message": "Dữ liệu không hợp lệ."
+        }), 400
+
+    staff = staff.strip()
+    week = week.strip()
+
+    if not staff or not week:
+        return jsonify({
+            "success": False,
+            "message": "Thiếu thông tin nhân viên hoặc tuần."
+        }), 400
+
+    db = get_db()
+
+    try:
+
+        db.execute("BEGIN IMMEDIATE")
+
+        employee = db.execute("""
+            SELECT MIN(staff_name) AS staff_name
+            FROM orders
+            WHERE week_name = ?
+            AND LOWER(staff_name) = LOWER(?)
+            AND paid = 1
+        """, (week, staff)).fetchone()
+
+        if not employee or not employee["staff_name"]:
+            db.rollback()
+
+            return jsonify({
+                "success": False,
+                "message": "Không tìm thấy nhân viên."
+            }), 404
+
+        staff = employee["staff_name"]
+
+        payment = get_effective_week_payment(
+            db, staff, week
+        )
+
+        balance = payment["final_balance"]
+
+        settlement = db.execute("""
+            SELECT id, amount
+            FROM staff_settlements
+            WHERE week_name = ?
+            AND LOWER(staff_name) = LOWER(?)
+            LIMIT 1
+        """, (week, staff)).fetchone()
+
+        settled = (
+            settlement["amount"] or 0
+            if settlement else 0
+        )
+
+        remaining = balance - settled
+
+        # Xác nhận đã thu tiền
+        if checked:
+
+            if remaining < 0:
+                db.rollback()
+
+                return jsonify({
+                    "success": False,
+                    "message": "Công nợ đã thay đổi."
+                }), 409
+
+            if remaining > 0:
+
+                manager = session["staff_name"]
+
+                settled_at = vietnam_now().strftime(
+                    "%Y-%m-%d %H:%M:%S"
+                )
+
+                if settlement:
+
+                    db.execute("""
+                        UPDATE staff_settlements
+                        SET amount = ?,
+                            settled_by = ?,
+                            settled_at = ?
+                        WHERE id = ?
+                    """, (
+                        balance,
+                        manager,
+                        settled_at,
+                        settlement["id"]
+                    ))
+
+                else:
+
+                    db.execute("""
+                        INSERT INTO staff_settlements (
+                            staff_name,
+                            week_name,
+                            amount,
+                            settled_by,
+                            settled_at
+                        )
+                        VALUES (?, ?, ?, ?, ?)
+                    """, (
+                        staff,
+                        week,
+                        balance,
+                        manager,
+                        settled_at
+                    ))
+
+        # Hoàn tác xác nhận thu tiền
+        else:
+
+            if settlement and settled > 0:
+
+                db.rollback()
+
+                return jsonify({
+                    "success": False,
+                    "message": (
+                        "Vui lòng kiểm tra và hoàn tác "
+                        "thanh toán tại trang Bills."
+                    )
+                }), 409
+
+        db.commit()
+
+        return jsonify(
+            get_weekly_collection_data(db, week)
+        )
+
+    except Exception:
+
+        db.rollback()
+
+        app.logger.exception(
+            "Weekly settlement update failed"
+        )
+
+        return jsonify({
+            "success": False,
+            "message": "Không thể cập nhật công nợ."
+        }), 500 
     
 @app.route("/statistics")
 def statistics():
