@@ -1499,3 +1499,754 @@ html[data-theme="light"] .stats-page.rc-premium {
         transition: none !important;
     }
 }
+
+
+/* =========================================================
+   WEEKLY SETTLEMENT
+   RAYCREST RESTAURANT
+========================================================= */
+
+.rc-premium #rcSettlementOpen {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 6px;
+
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   SETTLEMENT DIALOG
+========================================================= */
+
+.rc-premium .rc-collection-dialog {
+    position: fixed;
+
+    width: min(520px, calc(100% - 28px));
+    max-width: 520px;
+    max-height: 90dvh;
+
+    margin: auto;
+    padding: 20px;
+
+    overflow-y: auto;
+
+    border: 1px solid var(--border);
+    border-radius: 16px;
+
+    background: var(--surface);
+    color: var(--text);
+
+    font-family: inherit;
+
+    box-shadow:
+        0 24px 80px rgba(0, 0, 0, .35);
+}
+
+.rc-premium .rc-collection-dialog::backdrop {
+    background: rgba(0, 10, 18, .65);
+
+    backdrop-filter: blur(4px);
+}
+
+.rc-premium .rc-collection-dialog [hidden] {
+    display: none !important;
+}
+
+.rc-premium .rc-collection-dialog[open] {
+    animation: rcCollectionEnter .2s ease-out;
+}
+
+@keyframes rcCollectionEnter {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.rc-premium .rc-collection-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.rc-premium .rc-collection-heading {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+}
+
+.rc-premium .rc-collection-heading > svg {
+    width: 24px;
+    height: 24px;
+
+    flex-shrink: 0;
+
+    color: var(--gold);
+}
+
+.rc-premium .rc-collection-heading h2 {
+    margin: 0 0 4px;
+
+    color: var(--text);
+
+    font-size: 19px;
+    font-weight: 750;
+    letter-spacing: -.4px;
+}
+
+.rc-premium .rc-collection-heading small {
+    color: var(--muted);
+
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .8px;
+}
+
+.rc-premium .rc-collection-actions {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+}
+
+.rc-premium .rc-collection-actions form {
+    margin: 0;
+}
+
+.rc-premium .rc-collection-week {
+    padding: 7px 10px;
+
+    border-radius: 7px;
+
+    background: var(--surface-hover);
+    color: var(--text);
+
+    font-size: 11px;
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+.rc-premium .rc-collection-close {
+    display: grid;
+    place-items: center;
+
+    width: 28px;
+    height: 28px;
+
+    padding: 0;
+
+    border: 0;
+    border-radius: 7px;
+
+    background: transparent;
+    color: var(--muted);
+
+    font-size: 23px;
+    line-height: 1;
+
+    cursor: pointer;
+}
+
+.rc-premium .rc-collection-close:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+}
+
+
+/* =========================================================
+   FINANCIAL SUMMARY
+========================================================= */
+
+.rc-premium .rc-collection-summary {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 10px;
+
+    margin-bottom: 16px;
+}
+
+.rc-premium .rc-collection-summary > div {
+    min-width: 0;
+}
+
+.rc-premium .rc-collection-summary span {
+    display: block;
+
+    margin-bottom: 7px;
+
+    color: var(--muted);
+
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.rc-premium .rc-collection-summary strong {
+    display: block;
+
+    color: var(--text);
+
+    font-size: clamp(14px, 2.5vw, 20px);
+    font-weight: 750;
+    letter-spacing: -.5px;
+
+    font-variant-numeric: tabular-nums;
+
+    overflow-wrap: anywhere;
+}
+
+.rc-premium .rc-collection-summary
+.rc-collection-gold {
+    color: var(--gold-light);
+}
+
+.rc-premium .rc-collection-summary
+.rc-collection-green {
+    color: var(--green);
+}
+
+
+/* =========================================================
+   COLLECTION PROGRESS
+========================================================= */
+
+.rc-premium .rc-collection-progress {
+    width: 100%;
+    height: 3px;
+
+    margin-bottom: 12px;
+
+    overflow: hidden;
+
+    border-radius: 10px;
+
+    background: var(--border);
+}
+
+.rc-premium #rcCollectionProgressFill {
+    width: 0%;
+    height: 100%;
+
+    border-radius: inherit;
+
+    background: var(--green);
+
+    transition: width .3s ease;
+}
+
+
+/* =========================================================
+   STAFF TABLE
+========================================================= */
+
+.rc-premium .rc-collection-table-wrap {
+    max-height: 310px;
+
+    overflow-y: auto;
+
+    scrollbar-width: thin;
+    scrollbar-color:
+        var(--border) transparent;
+}
+
+.rc-premium .rc-collection-table {
+    width: 100%;
+
+    table-layout: fixed;
+    border-collapse: collapse;
+
+    background: transparent;
+}
+
+.rc-premium .rc-collection-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+
+    background: var(--surface);
+}
+
+.rc-premium .rc-collection-table th {
+    padding: 10px 4px;
+
+    border-bottom: 1px solid var(--border);
+
+    color: var(--muted);
+
+    font-size: 11px;
+    font-weight: 500;
+
+    text-align: left;
+}
+
+.rc-premium .rc-collection-table th:first-child {
+    width: 43%;
+}
+
+.rc-premium .rc-collection-table th:nth-child(2) {
+    width: 29%;
+    text-align: right;
+}
+
+.rc-premium .rc-collection-table th:last-child {
+    width: 28%;
+    text-align: center;
+}
+
+.rc-premium .rc-collection-table td {
+    padding: 10px 4px;
+
+    border-bottom: 1px solid var(--border);
+
+    color: var(--text);
+
+    font-size: 12px;
+
+    vertical-align: middle;
+}
+
+.rc-premium .rc-collection-table td:nth-child(2) {
+    text-align: right;
+}
+
+.rc-premium .rc-collection-table td:last-child {
+    text-align: center;
+}
+
+.rc-premium .rc-collection-table
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.rc-premium .rc-collection-table
+tbody tr:hover {
+    background: var(--surface-hover);
+}
+
+
+/* =========================================================
+   STAFF AVATAR AND NAME
+========================================================= */
+
+.rc-premium .rc-collection-staff {
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+
+    min-width: 0;
+}
+
+.rc-premium .rc-collection-avatar {
+    display: grid;
+    place-items: center;
+
+    width: 30px;
+    height: 30px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background: var(--surface-hover);
+    color: var(--gold);
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.rc-premium .rc-collection-name {
+    min-width: 0;
+
+    color: var(--text);
+
+    font-size: 12px;
+    font-weight: 650;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================================
+   COLLECTION AMOUNT
+========================================================= */
+
+.rc-premium .rc-collection-amount {
+    display: block;
+
+    color: var(--gold-light);
+
+    font-size: 13px;
+    font-weight: 650;
+
+    font-variant-numeric: tabular-nums;
+
+    overflow-wrap: anywhere;
+}
+
+.rc-premium .rc-collection-partial {
+    display: block;
+
+    margin-top: 4px;
+
+    color: var(--muted);
+
+    font-size: 9px;
+    line-height: 1.4;
+}
+
+.rc-premium .rc-collection-row.is-paid
+.rc-collection-amount {
+    color: var(--muted);
+
+    text-decoration: line-through;
+}
+
+
+/* =========================================================
+   CHECKBOX AND MANAGER NAME
+========================================================= */
+
+.rc-premium .rc-collection-confirm {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 5px;
+
+    min-width: 0;
+}
+
+.rc-premium .rc-collection-check {
+    appearance: none;
+    -webkit-appearance: none;
+
+    display: grid;
+    place-items: center;
+
+    width: 19px;
+    height: 19px;
+
+    margin: 0;
+
+    border: 1px solid var(--muted);
+    border-radius: 50%;
+
+    background: transparent;
+
+    cursor: pointer;
+
+    transition:
+        background .2s ease,
+        border-color .2s ease;
+}
+
+.rc-premium .rc-collection-check:hover {
+    border-color: var(--green);
+}
+
+.rc-premium .rc-collection-check:checked {
+    border-color: var(--green);
+    background: var(--green);
+}
+
+.rc-premium .rc-collection-check:checked::after {
+    content: "";
+
+    width: 5px;
+    height: 9px;
+
+    margin-top: -2px;
+
+    border-right: 2px solid var(--surface);
+    border-bottom: 2px solid var(--surface);
+
+    transform: rotate(45deg);
+}
+
+.rc-premium .rc-collection-check:disabled {
+    cursor: default;
+    opacity: .85;
+}
+
+.rc-premium .rc-collection-check:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+}
+
+.rc-premium .rc-collection-manager {
+    display: block;
+
+    max-width: 100%;
+
+    color: var(--green);
+
+    font-size: 10px;
+    font-weight: 600;
+
+    line-height: 1.3;
+    text-align: center;
+
+    overflow-wrap: anywhere;
+}
+
+.rc-premium .rc-collection-manager.is-empty {
+    color: var(--muted);
+}
+
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+.rc-premium .rc-collection-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+
+    padding-top: 14px;
+    margin-top: 6px;
+    margin-bottom: 12px;
+
+    border-top: 1px solid var(--border);
+}
+
+.rc-premium .rc-collection-footer > span {
+    color: var(--muted);
+
+    font-size: 11px;
+}
+
+.rc-premium .rc-collection-footer > strong {
+    color: var(--green);
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   COPY BUTTON
+========================================================= */
+
+.rc-premium .rc-collection-copy {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    width: 100%;
+    min-height: 36px;
+
+    padding: 9px 12px;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    background: transparent;
+    color: var(--text);
+
+    font-size: 12px;
+    font-weight: 650;
+
+    cursor: pointer;
+
+    transition:
+        background .2s ease,
+        border-color .2s ease;
+}
+
+.rc-premium .rc-collection-copy:hover {
+    background: var(--surface-hover);
+    border-color: var(--gold);
+}
+
+.rc-premium .rc-collection-copy.is-copied {
+    color: var(--green);
+    border-color: var(--green);
+}
+
+.rc-premium .rc-collection-copy:disabled {
+    opacity: .5;
+    cursor: default;
+}
+
+
+/* =========================================================
+   LOADING STATE
+========================================================= */
+
+.rc-premium .rc-collection-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 9px;
+
+    min-height: 100px;
+
+    color: var(--muted);
+
+    font-size: 12px;
+}
+
+.rc-premium .rc-collection-spinner {
+    width: 18px;
+    height: 18px;
+
+    border: 2px solid var(--border);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+
+    animation: rcCollectionSpin .7s linear infinite;
+}
+
+@keyframes rcCollectionSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* =========================================================
+   ERROR AND EMPTY STATE
+========================================================= */
+
+.rc-premium .rc-collection-error {
+    padding: 12px;
+    margin-bottom: 10px;
+
+    border: 1px solid rgba(239, 100, 100, .25);
+    border-radius: 8px;
+
+    background: rgba(239, 100, 100, .07);
+    color: #f28b8b;
+
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.rc-premium .rc-collection-empty {
+    padding: 25px 10px;
+
+    color: var(--muted);
+
+    font-size: 12px;
+    text-align: center;
+}
+
+
+/* =========================================================
+   LIGHT MODE
+========================================================= */
+
+html[data-theme="light"]
+.rc-premium .rc-collection-dialog {
+    box-shadow:
+        0 20px 65px rgba(30, 65, 90, .18);
+}
+
+html[data-theme="light"]
+.rc-premium .rc-collection-error {
+    color: #b84040;
+}
+
+
+/* =========================================================
+   MOBILE RESPONSIVE
+========================================================= */
+
+@media (max-width: 600px) {
+
+    .rc-premium .rc-controls {
+        flex-wrap: wrap;
+    }
+
+    .rc-premium .rc-collection-dialog {
+        padding: 15px;
+        border-radius: 12px;
+    }
+
+    .rc-premium .rc-collection-heading h2 {
+        font-size: 17px;
+    }
+
+    .rc-premium .rc-collection-heading > svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .rc-premium .rc-collection-summary {
+        gap: 8px;
+    }
+
+    .rc-premium .rc-collection-summary span {
+        font-size: 10px;
+    }
+
+    .rc-premium .rc-collection-summary strong {
+        font-size: 15px;
+    }
+
+    .rc-premium .rc-collection-avatar {
+        width: 25px;
+        height: 25px;
+    }
+
+    .rc-premium .rc-collection-staff {
+        gap: 6px;
+    }
+
+    .rc-premium .rc-collection-name {
+        font-size: 11px;
+    }
+
+    .rc-premium .rc-collection-amount {
+        font-size: 12px;
+    }
+
+    .rc-premium .rc-collection-manager {
+        font-size: 9px;
+    }
+
+    .rc-premium .rc-collection-table-wrap {
+        max-height: 260px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .rc-premium .rc-collection-dialog,
+    .rc-premium .rc-collection-dialog * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

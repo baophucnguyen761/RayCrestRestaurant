@@ -6,7 +6,7 @@
 {% block head %}
 
 <link rel="stylesheet"
-      href="{{ url_for('static', filename='statistics.css') }}?v=16">
+      href="{{ url_for('static', filename='statistics.css') }}?v=17">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js" defer></script>
 
@@ -91,6 +91,31 @@ ${{ '{:,.0f}'.format(v or 0) }}
 
 
         <div class="rc-controls">
+            {% if is_manager and selected_week %}
+
+            <button type="button" id="rcSettlementOpen">
+                <svg viewBox="0 0 24 24"
+                    width="15"
+                    height="15"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    aria-hidden="true">
+
+                    <rect x="5" y="4"
+                        width="14" height="17" rx="2"/>
+
+                    <path d="M9 4V2h6v2
+                            M9 9h6
+                            M9 13h6
+                            M9 17h4"/>
+
+                </svg>
+
+                Chốt công nợ
+            </button>
+
+            {% endif %}
 
             {% if is_manager and cost_summary %}
 
@@ -670,6 +695,258 @@ ${{ '{:,.0f}'.format(v or 0) }}
 
 
     <!-- =====================================
+     WEEKLY SETTLEMENT DIALOG
+    ====================================== -->
+
+    {% if is_manager and selected_week %}
+
+    <dialog id="rcSettlementDialog"
+            class="rc-collection-dialog"
+            aria-labelledby="rcSettlementTitle"
+            data-week="{{ selected_week }}"
+            data-api="{{ url_for('statistics_settlements') }}"
+            data-update-api="{{ url_for('update_statistics_settlement') }}">
+
+        <!-- HEADER -->
+
+        <div class="rc-collection-header">
+
+            <div class="rc-collection-heading">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    aria-hidden="true">
+
+                    <rect x="5" y="4"
+                        width="14" height="17" rx="2"/>
+
+                    <path d="M9 4V2h6v2
+                            M9 9h6
+                            M9 13h6
+                            M9 17h4"/>
+
+                </svg>
+
+                <div>
+
+                    <h2 id="rcSettlementTitle">
+                        Chốt công nợ
+                    </h2>
+
+                    <small>
+                        RAYCREST RESTAURANT
+                    </small>
+
+                </div>
+
+            </div>
+
+            <div class="rc-collection-actions">
+
+                <span class="rc-collection-week">
+                    {{ selected_week }}
+                </span>
+
+                <form method="dialog">
+
+                    <button type="submit"
+                            class="rc-collection-close"
+                            aria-label="Đóng">
+
+                        &times;
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+
+        <!-- LOADING -->
+
+        <div id="rcSettlementLoading"
+            class="rc-collection-loading"
+            role="status"
+            hidden>
+
+            <span class="rc-collection-spinner"></span>
+
+            Đang tải công nợ...
+
+        </div>
+
+
+        <!-- ERROR -->
+
+        <div id="rcSettlementError"
+            class="rc-collection-error"
+            role="alert"
+            hidden>
+        </div>
+
+
+        <!-- MAIN CONTENT -->
+
+        <div id="rcSettlementContent" hidden>
+
+
+            <!-- SUMMARY -->
+
+            <div class="rc-collection-summary">
+
+                <div>
+
+                    <span>Tổng cần thu</span>
+
+                    <strong id="rcCollectionTotal"
+                            class="rc-collection-gold">
+
+                        $0
+
+                    </strong>
+
+                </div>
+
+                <div>
+
+                    <span>Đã thu</span>
+
+                    <strong id="rcCollectionPaid"
+                            class="rc-collection-green">
+
+                        $0
+
+                    </strong>
+
+                </div>
+
+                <div>
+
+                    <span>Còn phải thu</span>
+
+                    <strong id="rcCollectionRemaining">
+
+                        $0
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- PROGRESS -->
+
+            <div class="rc-collection-progress"
+                id="rcCollectionProgress"
+                role="progressbar"
+                aria-label="Tiến độ thu tiền"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0">
+
+                <div id="rcCollectionProgressFill"></div>
+
+            </div>
+
+
+            <!-- STAFF TABLE -->
+
+            <div class="rc-collection-table-wrap">
+
+                <table class="rc-collection-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Nhân viên</th>
+
+                            <th>Cần thu</th>
+
+                            <th>Đã thu</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="rcCollectionStaffList">
+
+                        <!-- Rendered by statistics.js -->
+
+                    </tbody>
+
+                </table>
+
+                <div id="rcCollectionEmpty"
+                    class="rc-collection-empty"
+                    hidden>
+
+                    Không có công nợ trong tuần này.
+
+                </div>
+
+            </div>
+
+
+            <!-- FOOTER -->
+
+            <div class="rc-collection-footer">
+
+                <span id="rcCollectionStaffCount">
+
+                    Đã thu 0/0 nhân viên
+
+                </span>
+
+                <strong id="rcCollectionPercent">
+
+                    0%
+
+                </strong>
+
+            </div>
+
+
+            <!-- COPY BUTTON -->
+
+            <button type="button"
+                    id="rcCollectionCopy"
+                    class="rc-collection-copy">
+
+                <svg viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    aria-hidden="true">
+
+                    <rect x="8" y="8"
+                        width="12" height="12" rx="2"/>
+
+                    <path d="M16 8V6a2 2 0 0 0-2-2H6
+                            a2 2 0 0 0-2 2v8
+                            a2 2 0 0 0 2 2h2"/>
+
+                </svg>
+
+                <span>Sao chép danh sách</span>
+
+            </button>
+
+        </div>
+
+    </dialog>
+
+    {% endif %}
+
+
+    <!-- =====================================
          COST SETTINGS DIALOG
     ====================================== -->
 
@@ -735,7 +1012,7 @@ ${{ '{:,.0f}'.format(v or 0) }}
      STATISTICS JAVASCRIPT
 ========================================= -->
 
-<script src="{{ url_for('static', filename='statistics.js') }}?v=3"
+<script src="{{ url_for('static', filename='statistics.js') }}?v=4"
         defer>
 </script>
 
